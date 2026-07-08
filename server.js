@@ -7,6 +7,9 @@ import authRoutes from "./routes/auth.routes.js";
 import adminDashboardRoutes from "./routes/admin/dashboard.routes.js";
 import studentDashboardRoutes from "./routes/student/dashboard.routes.js";
 
+//student routes
+import attendanceroutes from "./routes/student/attendance.routes.js"
+
 import migrateDatabase from "./database/migrate.js";
 
 const app = express();
@@ -30,14 +33,17 @@ app.set("views", path.join(__dirname, "views"));
 // Routes
 app.use("/", homeRoutes);
 app.use("/auth", authRoutes);
-
+//admin
 app.use("/admin/dashboard", adminDashboardRoutes);
 
+
+//student
 app.use("/student/dashboard", studentDashboardRoutes);
+app.use("/student/attendance", attendanceroutes);
 
 await migrateDatabase();
 
 // Start Server
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
-});   
+});    

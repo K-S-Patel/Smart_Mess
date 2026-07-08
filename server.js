@@ -9,6 +9,8 @@ import studentDashboardRoutes from "./routes/student/dashboard.routes.js";
 
 //student routes
 import attendanceroutes from "./routes/student/attendance.routes.js"
+import mealRoutes from "./routes/student/meal.routes.js";
+import billRoutes from "./routes/student/bill.routes.js";
 
 import migrateDatabase from "./database/migrate.js";
 
@@ -40,6 +42,8 @@ app.use("/admin/dashboard", adminDashboardRoutes);
 //student
 app.use("/student/dashboard", studentDashboardRoutes);
 app.use("/student/attendance", attendanceroutes);
+app.use("/student/meal", mealRoutes)
+app.use("/student/bill", billRoutes);
 
 await migrateDatabase();
 

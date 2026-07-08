@@ -3,6 +3,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import homeRoutes from "./routes/home.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import adminDashboardRoutes from "./routes/admin/dashboard.routes.js";
+import studentDashboardRoutes from "./routes/student/dashboard.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,6 +27,11 @@ app.set("views", path.join(__dirname, "views"));
 
 // Routes
 app.use("/", homeRoutes);
+app.use("/auth", authRoutes);
+
+app.use("/admin/dashboard", adminDashboardRoutes);
+
+app.use("/student/dashboard", studentDashboardRoutes);
 
 // Start Server
 app.listen(PORT, () => {

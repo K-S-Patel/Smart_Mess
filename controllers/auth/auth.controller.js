@@ -1,26 +1,62 @@
-export const studentLogin = (req, res) => {
+import {
+    findStudentByUsername,
+    findStaffByEmail
+} from "../../models/auth/auth.model.js";
 
-    const { username, password } = req.body;
 
-    // Temporary login
-    if (username === "student" && password === "1234") {
+// Student Login
+export const studentLogin = async (req, res) => {
+
+    try {
+
+        const { username, password } = req.body;
+
+        const student = await findStudentByUsername(username);
+
+        if (!student) {
+            return res.send("Student not found");
+        }
+
+        if (student.password !== password) {
+            return res.send("Invalid Password");
+        }
+
         return res.redirect("/student/dashboard");
-    }
 
-    res.send("Invalid Student Credentials");
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).send("Internal Server Error");
+
+    }
 
 };
 
 
-export const staffLogin = (req, res) => {
+// Staff Login
+export const staffLogin = async (req, res) => {
 
-    const { email, password } = req.body;
+    try {
 
-    // Temporary login
-    if (email === "admin@gmail.com" && password === "1234") {
+        const { email, password } = req.body;
+
+        const staff = await findStaffByEmail(email);
+
+        if (!staff) {
+            return res.send("Staff not found");
+        }
+
+        if (staff.password !== password) {
+            return res.send("Invalid Password");
+        }
+
         return res.redirect("/admin/dashboard");
-    }
 
-    res.send("Invalid Staff Credentials");
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).send("Internal Server Error");
+
+    }
 
 };

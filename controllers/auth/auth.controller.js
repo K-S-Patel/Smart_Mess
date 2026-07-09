@@ -21,6 +21,14 @@ export const studentLogin = async (req, res) => {
             return res.send("Invalid Password");
         }
 
+        // Create Session
+        req.session.user = {
+        id: student.student_id,
+        username: student.username,
+        usertype: "student"
+        };
+        //console.log(req.session)
+
         return res.redirect("/student/dashboard");
 
     } catch (err) {
@@ -50,6 +58,12 @@ export const staffLogin = async (req, res) => {
             return res.send("Invalid Password");
         }
 
+        req.session.user = {
+        id: staff.staff_id,
+        email: staff.email,
+        usertype: "admin"
+        };
+        //console.log(req.session);
         return res.redirect("/admin/dashboard");
 
     } catch (err) {

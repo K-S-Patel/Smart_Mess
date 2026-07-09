@@ -2,6 +2,11 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import sessionMiddleware from "./config/session.js";
+
+import { isStudent } from "./middleware/student.middleware.js";
+import { isAdmin } from "./middleware/admin.middleware.js";
+
 import homeRoutes from "./routes/home.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import adminDashboardRoutes from "./routes/admin/dashboard.routes.js";
@@ -35,6 +40,9 @@ const __dirname = path.dirname(__filename);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// Session Middleware
+app.use(sessionMiddleware);
+
 // Static Folder
 app.use(express.static(path.join(__dirname, "public")));
  
@@ -49,22 +57,23 @@ app.use("/auth", authRoutes);
 app.use("/admin/dashboard", adminDashboardRoutes);
 
 //admin
-app.use("/admin/student", studentRoutes);
-app.use("/admin/complaint", adminComplaintRoutes)
-app.use("/admin/notice", adminNoticeRoutes);
-app.use("/admin/menu", menuRoutes);
-app.use("/admin/inventory", inventoryRoutes);
-app.use("/admin/attendance", liveAttendaceRoutes);
+app.use("/admin/dashboard", isAdmin, adminDashboardRoutes);
+app.use("/admin/student", isAdmin, studentRoutes);
+app.use("/admin/complaint", isAdmin, adminComplaintRoutes);
+app.use("/admin/notice", isAdmin, adminNoticeRoutes);
+app.use("/admin/menu", isAdmin, menuRoutes);
+app.use("/admin/inventory", isAdmin, inventoryRoutes);
+app.use("/admin/attendance", isAdmin, liveAttendaceRoutes);
 
 
 
 //student
-app.use("/student/dashboard", studentDashboardRoutes);
-app.use("/student/attendance", attendanceroutes);
-app.use("/student/meal", mealRoutes)
-app.use("/student/bill", billRoutes);
-app.use("/student/notice",noticeRoutes)
-app.use("/student/complaint", complaintRoutes)
+app.use("/student/dashboard", isStudent, studentDashboardRoutes);
+app.use("/student/attendance", isStudent, attendanceroutes);
+app.use("/student/meal", isStudent, mealRoutes);
+app.use("/student/bill", isStudent, billRoutes);
+app.use("/student/notice", isStudent, noticeRoutes);
+app.use("/student/complaint", isStudent, complaintRoutes);
 
 await migrateDatabase();
 

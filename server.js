@@ -7,6 +7,14 @@ import authRoutes from "./routes/auth.routes.js";
 import adminDashboardRoutes from "./routes/admin/dashboard.routes.js";
 import studentDashboardRoutes from "./routes/student/dashboard.routes.js";
 
+//Admin routes
+import studentRoutes from "./routes/admin/student.routes.js"
+import adminComplaintRoutes from "./routes/admin/complaint.routes.js"
+import adminNoticeRoutes from "./routes/admin/notice.routes.js"
+import menuRoutes from "./routes/admin/menu.routes.js"
+import inventoryRoutes from "./routes/admin/inventory.routes.js"
+import liveAttendaceRoutes from "./routes/admin/attendance.routes.js"
+
 //student routes
 import attendanceroutes from "./routes/student/attendance.routes.js"
 import mealRoutes from "./routes/student/meal.routes.js";
@@ -40,6 +48,15 @@ app.use("/auth", authRoutes);
 //admin
 app.use("/admin/dashboard", adminDashboardRoutes);
 
+//admin
+app.use("/admin/student", studentRoutes);
+app.use("/admin/complaint", adminComplaintRoutes)
+app.use("/admin/notice", adminNoticeRoutes);
+app.use("/admin/menu", menuRoutes);
+app.use("/admin/inventory", inventoryRoutes);
+app.use("/admin/attendance", liveAttendaceRoutes);
+
+
 
 //student
 app.use("/student/dashboard", studentDashboardRoutes);
@@ -54,4 +71,4 @@ await migrateDatabase();
 // Start Server
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
-});    
+});     

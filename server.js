@@ -11,6 +11,8 @@ import studentDashboardRoutes from "./routes/student/dashboard.routes.js";
 import attendanceroutes from "./routes/student/attendance.routes.js"
 import mealRoutes from "./routes/student/meal.routes.js";
 import billRoutes from "./routes/student/bill.routes.js";
+import noticeRoutes from "./routes/student/notice.routes.js"
+import complaintRoutes from "./routes/student/complaint.routes.js"
 
 import migrateDatabase from "./database/migrate.js";
 
@@ -44,6 +46,8 @@ app.use("/student/dashboard", studentDashboardRoutes);
 app.use("/student/attendance", attendanceroutes);
 app.use("/student/meal", mealRoutes)
 app.use("/student/bill", billRoutes);
+app.use("/student/notice",noticeRoutes)
+app.use("/student/complaint", complaintRoutes)
 
 await migrateDatabase();
 

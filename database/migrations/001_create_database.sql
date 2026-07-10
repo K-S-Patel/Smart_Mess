@@ -1,1 +1,2 @@
-CREATE DATABASE IF NOT EXISTS college_mess_db;
+DROP DATABASE IF EXISTS college_mess_db;
+CREATE DATABASE college_mess_db;

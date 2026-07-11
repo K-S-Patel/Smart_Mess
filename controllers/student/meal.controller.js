@@ -4,6 +4,6 @@ export const loadMeal = (req, res) => {
         
     };
 
-    res.render("student/meal/meal", { menu });
+    res.render("student/leaveMeal/leaveMeal", { menu });
 
 };

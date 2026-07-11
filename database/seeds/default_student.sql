@@ -6,8 +6,8 @@ INSERT IGNORE INTO students
 VALUES
 (
 '2023CSE001',
-'rahul',
-'Rahul',
+'shikhar',
+'Shikhar',
 'rahul@gmail.com',
 '1234'
 );

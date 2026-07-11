@@ -50,10 +50,10 @@
 
         <div class="p-4 border-t border-slate-800">
             <a href="/student/profile" class="flex items-center gap-3 p-2 hover:bg-slate-800 rounded-xl transition mb-3">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-emerald-500 object-cover">
+                <img src="<%= student?.profile_photo || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80' %>" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-emerald-500 object-cover">
                 <div class="overflow-hidden">
-                    <h4 class="font-medium text-sm truncate">Rahul Sharma</h4>
-                    <span class="text-xs text-slate-400">Roll: 2026CS1042</span>
+                    <h4 class="font-medium text-sm truncate"><%= student?.name %></h4>
+                    <span class="text-xs text-slate-400">Roll: <%= student?.enrollment_no %></span>
                 </div>
             </a>
             <a href="/auth/logout" class="flex items-center justify-center gap-2 w-full py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white rounded-xl transition font-medium text-sm">
@@ -68,14 +68,15 @@
             <div class="flex items-center gap-4">
                 <button class="md:hidden text-slate-600 text-xl"><i class="fa-solid fa-bars"></i></button>
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800">Welcome back, Rahul! 👋</h2>
+                    <h2 class="text-2xl font-bold text-slate-800">Welcome back, <%= student?.name ? student.name.split(' ')[0] : 'Student' %>! 👋</h2>
                     <p class="text-sm text-slate-500">Here's your mess overview for today.</p>
                 </div>
             </div>
             
             <div class="flex items-center gap-4">
                 <div class="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Mess Status: Active
+                    <span class="w-2 h-2 rounded-full <%= student?.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400' %>"></span> 
+                    Mess Status: <%= student?.status || 'Unknown' %>
                 </div>
             </div>
         </header>
@@ -86,8 +87,12 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Monthly Attendance</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1">84.5%</h3>
-                        <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up"></i> Good standing</span>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= attendance?.attendance_percentage ?? 0 %>%</h3>
+                        <% if ((attendance?.attendance_percentage ?? 0) >= 75) { %>
+                            <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up"></i> Good standing</span>
+                        <% } else { %>
+                            <span class="text-xs text-rose-600 font-medium"><i class="fa-solid fa-arrow-down"></i> Low Attendance</span>
+                        <% } %>
                     </div>
                     <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-user-check"></i>
@@ -97,8 +102,12 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Pending Dues</span>
-                        <h3 class="text-2xl font-bold text-rose-600 mt-1">₹1,250</h3>
-                        <span class="text-xs text-slate-400 font-medium">Due date: 15th July</span>
+                        <h3 class="text-2xl font-bold mt-1 <%= bill?.payment_status === 'Paid' ? 'text-emerald-600' : 'text-rose-600' %>">
+                            ₹<%= bill?.payment_status === 'Paid' ? '0' : (bill?.final_amount ?? 0).toLocaleString('en-IN') %>
+                        </h3>
+                        <span class="text-xs text-slate-400 font-medium">
+                            <%= bill?.payment_status === 'Paid' ? 'All dues settled' : `Due date: ${bill?.due_date ? new Date(bill.due_date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) : 'N/A'}` %>
+                        </span>
                     </div>
                     <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-wallet"></i>
@@ -108,8 +117,8 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Meals Skipped (Month)</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1">4 Meals</h3>
-                        <span class="text-xs text-amber-600 font-medium">Rebate earned: ₹160</span>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= mealLeave?.skipped_meals ?? 0 %> Meals</h3>
+                        <span class="text-xs text-amber-600 font-medium">Rebate earned: ₹<%= mealLeave?.total_rebate ?? 0 %></span>
                     </div>
                     <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-ban"></i>
@@ -118,43 +127,41 @@
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-sm text-slate-500 font-medium">Guest Tokens Left</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1">2 Tokens</h3>
-                        <span class="text-xs text-indigo-600 font-medium hover:underline cursor-pointer">Buy More</span>
+                        <span class="text-sm text-slate-500 font-medium">Today's Meal Cost</span>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1">₹<%= todayMealCost?.total_cost ?? 0 %></h3>
+                        <span class="text-xs text-indigo-600 font-medium">Daily menu value</span>
                     </div>
                     <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-ticket"></i>
+                        <i class="fa-solid fa-tags"></i>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-utensils text-emerald-500 mr-2"></i>Today's Menu Structure</h3>
-                            <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-3 py-1 rounded-full">Wednesday Routine</span>
+                            <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-3 py-1 rounded-full">
+                                <%= new Date().toLocaleDateString("en-US", { weekday: "long" }) %> Routine
+                            </span>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl relative overflow-hidden">
+                            <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
                                 <span class="text-xs font-bold text-amber-600 tracking-wider uppercase">Breakfast</span>
-                                <p class="font-semibold text-slate-800 mt-1 text-sm">Aloo Paratha, Curd, Tea</p>
-                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> 07:30 AM - 09:00 AM</span>
-                                <div class="absolute right-2 bottom-2 text-slate-200 text-3xl font-bold opacity-40"><i class="fa-solid fa-mug-saucer"></i></div>
+                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= breakfast?.items ?? 'Not scheduled' %></p>
+                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= breakfast?.start_time || '00:00' %> - <%= breakfast?.end_time || '00:00' %></span>
                             </div>
-                            <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl relative overflow-hidden ring-2 ring-emerald-500/20">
-                                <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase flex items-center gap-1">Lunch <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span></span>
-                                <p class="font-semibold text-slate-800 mt-1 text-sm">Jeera Rice, Dal Fry, Shahi Paneer, Roti, Salad</p>
-                                <span class="text-[11px] text-slate-500 block mt-2"><i class="fa-regular fa-clock"></i> 12:30 PM - 02:30 PM</span>
-                                <div class="absolute right-2 bottom-2 text-emerald-200/50 text-3xl font-bold"><i class="fa-solid fa-bowl-rice"></i></div>
+                            <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl ring-2 ring-emerald-500/10">
+                                <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase">Lunch</span>
+                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= lunch?.items ?? 'Not scheduled' %></p>
+                                <span class="text-[11px] text-slate-500 block mt-2"><i class="fa-regular fa-clock"></i> <%= lunch?.start_time || '00:00' %> - <%= lunch?.end_time || '00:00' %></span>
                             </div>
-                            <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl relative overflow-hidden">
+                            <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
                                 <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Dinner</span>
-                                <p class="font-semibold text-slate-800 mt-1 text-sm">Mix Veg, Dal Tadka, Roti, Kheer</p>
-                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> 07:30 PM - 09:30 PM</span>
-                                <div class="absolute right-2 bottom-2 text-slate-200 text-3xl font-bold opacity-40"><i class="fa-solid fa-plate-wheat"></i></div>
+                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= dinner?.items ?? 'Not scheduled' %></p>
+                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= dinner?.start_time || '00:00' %> - <%= dinner?.end_time || '00:00' %></span>
                             </div>
                         </div>
                     </div>
@@ -173,25 +180,29 @@
 
                     <div class="my-4 bg-white p-3 rounded-xl inline-block shadow-inner relative group">
                         <div class="w-32 h-32 bg-slate-100 flex items-center justify-center text-slate-400 border-2 border-dashed border-slate-300 rounded-lg">
-                            <i class="fa-solid fa-qrcode text-6xl text-slate-800"></i>
-                        </div>
-                        <div class="absolute inset-0 bg-slate-900/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition rounded-xl">
-                            <span class="bg-white text-slate-800 font-bold text-[10px] px-2 py-1 rounded shadow">Click to enlarge</span>
+                            <% if (typeof qrToken !== 'undefined' && qrToken) { %>
+                                <i class="fa-solid fa-qrcode text-6xl text-slate-800"></i>
+                            <% } else { %>
+                                <i class="fa-solid fa-ban text-4xl text-rose-500"></i>
+                            <% } %>
                         </div>
                     </div>
 
                     <div class="w-full">
-                        <div class="bg-slate-800/80 px-4 py-2 rounded-xl text-xs font-mono text-emerald-400 border border-slate-700 flex justify-between items-center">
-                            <span>TOKEN: #9832-RS</span>
-                            <span class="text-slate-400 text-[10px]">Valid for Lunch</span>
+                        <div class="bg-slate-800/80 px-4 py-2 rounded-xl text-xs font-mono border border-slate-700 flex justify-between items-center">
+                            <% if (typeof qrToken !== 'undefined' && qrToken) { %>
+                                <span class="text-emerald-400">TOKEN: <%= qrToken.token %></span>
+                                <span class="text-slate-400 text-[10px]">Valid for <%= qrToken.meal %></span>
+                            <% } else { %>
+                                <span class="text-rose-400">No Active Token</span>
+                                <span class="text-slate-400 text-[10px]">Leaves active</span>
+                            <% } %>
                         </div>
                     </div>
                 </div>
-
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
                     <div class="flex items-center justify-between mb-4">
                         <div>
@@ -199,8 +210,7 @@
                             <p class="text-xs text-slate-400">Overview of consumed vs skipped tracks</p>
                         </div>
                         <select class="text-xs border border-slate-200 bg-slate-50 rounded-lg p-1.5 font-medium text-slate-600 outline-none">
-                            <option>This Month (July)</option>
-                            <option>June 2026</option>
+                            <option>This Month (<%= new Date().toLocaleDateString('en-US', {month: 'long'}) %>)</option>
                         </select>
                     </div>
                     <div class="h-64 relative">
@@ -216,23 +226,29 @@
                         </div>
 
                         <div class="space-y-3">
-                            <div class="p-3 bg-rose-50/50 hover:bg-rose-50 border border-rose-100 rounded-xl transition">
-                                <div class="flex justify-between items-start">
-                                    <span class="text-xs font-semibold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">Urgent</span>
-                                    <span class="text-[10px] text-slate-400">Today</span>
-                                </div>
-                                <h4 class="font-semibold text-xs text-slate-800 mt-1.5">Mess Fees Revision Reminder</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">Please clear all your pending dues for the month of June by July 15 to avoid fines...</p>
-                            </div>
-
-                            <div class="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-xl transition">
-                                <div class="flex justify-between items-start">
-                                    <span class="text-xs font-semibold text-slate-600 bg-slate-200 px-2 py-0.5 rounded-md">Menu Change</span>
-                                    <span class="text-[10px] text-slate-400">2 days ago</span>
-                                </div>
-                                <h4 class="font-semibold text-xs text-slate-800 mt-1.5">Special Feast on Sunday Night</h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">On account of college anniversary celebration, special dinner menu will be served...</p>
-                            </div>
+                            <% if (typeof notices !== 'undefined' && notices && notices.length > 0) { %>
+                                <% notices.forEach(notice => { %>
+                                    <% 
+                                       let badgeClass = "text-slate-600 bg-slate-200";
+                                       if(notice.category.toLowerCase() === 'urgent') badgeClass = "text-rose-700 bg-rose-100";
+                                       if(notice.category.toLowerCase() === 'menu change') badgeClass = "text-amber-700 bg-amber-100";
+                                    %>
+                                    <div class="p-3 bg-slate-50/50 hover:bg-slate-100 border border-slate-100 rounded-xl transition">
+                                        <div class="flex justify-between items-start">
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md <%= badgeClass %>">
+                                                <%= notice.category %>
+                                            </span>
+                                            <span class="text-[10px] text-slate-400">
+                                                <%= new Date(notice.publish_date).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) %>
+                                            </span>
+                                        </div>
+                                        <h4 class="font-semibold text-xs text-slate-800 mt-1.5"><%= notice.title %></h4>
+                                        <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2"><%= notice.description %></p>
+                                    </div>
+                                <% }) %>
+                            <% } else { %>
+                                <p class="text-xs text-slate-400 py-4 text-center">No recent circular announcements.</p>
+                            <% } %>
                         </div>
                     </div>
 
@@ -247,7 +263,6 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
         </div>
@@ -255,25 +270,41 @@
 
     <script>
         const ctx = document.getElementById('mealAnalyticsChart').getContext('2d');
+    
+    // 2. Read the data using pure JavaScript (No raw EJS tags inside JS)
+        const dataContainer = document.getElementById('chart-data');
+    
+        let labels = [];
+        let dataTaken = [];
+        let dataSkipped = [];
+
+        try {
+            labels = JSON.parse(dataContainer.getAttribute('data-labels'));
+            dataTaken = JSON.parse(dataContainer.getAttribute('data-taken'));
+            dataSkipped = JSON.parse(dataContainer.getAttribute('data-skipped'));
+        } catch (e) {
+            console.error("Error parsing chart data elements:", e);
+        }
+
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                datasets: [
-                    {
-                        label: 'Meals Consumed',
-                        data: [20, 18, 21, 15],
-                        backgroundColor: '#10b981', // emerald-500
-                        borderRadius: 6
-                    },
-                    {
-                        label: 'Meals Skipped',
-                        data: [1, 3, 0, 2],
-                        backgroundColor: '#f59e0b', // amber-500
-                        borderRadius: 6
-                    }
-                ]
-            },
+            labels: labels.length ? labels : ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [
+                {
+                    label: 'Meals Consumed',
+                    data: dataTaken.length ? dataTaken : [0, 0, 0, 0],
+                    backgroundColor: '#10b981',
+                    borderRadius: 6
+                },
+                {
+                    label: 'Meals Skipped',
+                    data: dataSkipped.length ? dataSkipped : [0, 0, 0, 0],
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 6
+                }
+            ]
+        },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -281,7 +312,7 @@
                     legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter' } } }
                 },
                 scales: {
-                    y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter' } } },
+                    y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter' }, stepSize: 5 } },
                     x: { grid: { display: false }, ticks: { font: { family: 'Inter' } } }
                 }
             }

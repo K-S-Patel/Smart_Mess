@@ -1,9 +1,13 @@
 import express from "express";
 
+
+
+
+
+import {loadDashboard} from "../../controllers/student/dashboard.controller.js";
 const router = express.Router();
 
-router.get("/", (req, res) => {
-    res.render("student/dashboard");
-});
 
-export default router;
+ router.get("/", loadDashboard);
+
+ export default router;

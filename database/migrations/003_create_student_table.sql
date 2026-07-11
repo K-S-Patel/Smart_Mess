@@ -8,11 +8,208 @@ CREATE TABLE IF NOT EXISTS students (
 
     name VARCHAR(100) NOT NULL,
 
-    email VARCHAR(100),
+    email VARCHAR(100) UNIQUE NOT null,
+
+    phone VARCHAR(15) UNIQUE NOT NULL,
+
+    course VARCHAR(100),
+
+    branch VARCHAR(100),
+
+    year INT,
+
+    room_no VARCHAR(20),
+
+    hostel VARCHAR(50),
+
+    profile_photo VARCHAR(255),
 
     password VARCHAR(255) NOT NULL,
 
     status ENUM('active','inactive') DEFAULT 'active',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+CREATE TABLE IF NOT EXISTS attendance (
+
+    attendance_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    student_id INT NOT NULL,
+
+    attendance_date DATE NOT NULL,
+
+    meal ENUM('Breakfast','Lunch','Dinner') NOT NULL,
+
+    status ENUM('Present','Absent') DEFAULT 'Present',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE(student_id, attendance_date, meal),
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(student_id)
+        ON DELETE CASCADE
+
+);
+
+
+
+CREATE TABLE IF NOT EXISTS meal_leave (
+
+    leave_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    student_id INT NOT NULL,
+
+    meal_date DATE NOT NULL,
+
+    meal ENUM('Breakfast','Lunch','Dinner') NOT NULL,
+
+    reason VARCHAR(255),
+
+    rebate_amount DECIMAL(10,2) DEFAULT 0,
+
+    status ENUM('Pending','Approved','Rejected') DEFAULT 'Pending',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(student_id)
+        ON DELETE CASCADE
+
+);
+
+CREATE TABLE IF NOT EXISTS bills (
+
+    bill_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    student_id INT NOT NULL,
+
+    bill_month VARCHAR(20) NOT NULL,
+
+    amount DECIMAL(10,2) NOT NULL,
+
+    rebate DECIMAL(10,2) DEFAULT 0,
+
+    final_amount DECIMAL(10,2) NOT NULL,
+
+    due_date DATE,
+
+    payment_status ENUM('Pending','Paid') DEFAULT 'Pending',
+
+    paid_on DATE,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(student_id)
+        ON DELETE CASCADE
+
+);
+
+
+
+
+
+CREATE TABLE IF NOT EXISTS complaints (
+
+    complaint_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    student_id INT NOT NULL,
+
+    subject VARCHAR(200) NOT NULL,
+
+    description TEXT,
+
+    status ENUM('Pending','In Progress','Resolved')
+    DEFAULT 'Pending',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(student_id)
+        ON DELETE CASCADE
+
+);
+
+CREATE TABLE IF NOT EXISTS qr_tokens (
+
+    token_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    student_id INT NOT NULL,
+
+    token VARCHAR(100) UNIQUE NOT NULL,
+
+    meal ENUM('Breakfast','Lunch','Dinner') NOT NULL,
+
+    expiry DATETIME NOT NULL,
+
+    status ENUM('Active','Used','Expired')
+    DEFAULT 'Active',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (student_id)
+        REFERENCES students(student_id)
+        ON DELETE CASCADE
+
+);
+
+
+CREATE TABLE IF NOT EXISTS menus (
+
+    menu_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    day ENUM(
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday'
+    ) NOT NULL,
+
+    meal ENUM(
+        'Breakfast',
+        'Lunch',
+        'Dinner'
+    ) NOT NULL,
+
+    items TEXT NOT NULL,
+
+    meal_amount DECIMAL(10,2) NOT NULL,
+
+    start_time TIME NOT NULL,
+
+    end_time TIME NOT NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE(day, meal)
+
+);
+
+
+CREATE TABLE IF NOT EXISTS notices (
+
+    notice_id INT AUTO_INCREMENT PRIMARY KEY,
+
+    title VARCHAR(200) NOT NULL,
+
+    description TEXT NOT NULL,
+
+    category ENUM(
+        'Urgent',
+        'General',
+        'Menu',
+        'Holiday',
+        'Event'
+    ) DEFAULT 'General',
+
+    publish_date DATE NOT NULL,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 

@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS attendance (
 
     status ENUM('Present','Absent') DEFAULT 'Present',
 
+    -- Meal price at the time attendance was marked
+    meal_amount DECIMAL(10,2) NOT NULL,
+
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     UNIQUE(student_id, attendance_date, meal),
@@ -87,13 +90,15 @@ CREATE TABLE IF NOT EXISTS bills (
 
     student_id INT NOT NULL,
 
-    bill_month VARCHAR(20) NOT NULL,
+    bill_month TINYINT NOT NULL,
 
-    amount DECIMAL(10,2) NOT NULL,
+    bill_year SMALLINT NOT NULL,
+
+    total_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
 
     rebate DECIMAL(10,2) DEFAULT 0,
 
-    final_amount DECIMAL(10,2) NOT NULL,
+    final_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
 
     due_date DATE,
 
@@ -101,15 +106,15 @@ CREATE TABLE IF NOT EXISTS bills (
 
     paid_on DATE,
 
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    generated_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE(student_id, bill_month, bill_year),
 
     FOREIGN KEY (student_id)
         REFERENCES students(student_id)
         ON DELETE CASCADE
 
 );
-
-
 
 
 

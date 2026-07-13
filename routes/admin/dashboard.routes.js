@@ -1,22 +1,9 @@
-// import express from "express";
-// import { isAdmin } from "../../middleware/admin.middleware.js";
-
-// const router = express.Router();
-
-// router.get("/", isAdmin, (req, res) => {
-
-//     res.render("admin/dashboard");
-
-// });
-
-// export default router;
-
-import express from "express";
+import express from 'express';
+import { loadDashboard } from '../../controllers/admin/dashboard.controller.js'; // Adjust path if needed
 
 const router = express.Router();
 
-router.get("/", (req, res) => {
-    res.render("admin/dashboard");
-});
+//  RIGHT: Pass the execution to your controller
+router.get('/', loadDashboard);
 
 export default router;

@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS meal_leave (
     status ENUM('Pending','Approved','Rejected') DEFAULT 'Pending',
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id, meal_date, meal),
 
     FOREIGN KEY (student_id)
         REFERENCES students(student_id)

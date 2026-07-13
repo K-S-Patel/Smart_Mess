@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | Mess Management System</title>
+    <title>Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -33,9 +33,6 @@
                 <a href="/admin/student" class="flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition text-sm">
                     <i class="fa-solid fa-users w-5"></i> Student Directory
                 </a>
-                <a href="/admin/staff" class="flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition text-sm">
-                    <i class="fa-solid fa-clipboard-user w-5"></i> Mess Staff
-                </a>
                 <a href="/admin/attendance" class="flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition text-sm">
                     <i class="fa-solid fa-clipboard-list w-5"></i> Live Attendance
                 </a>
@@ -50,27 +47,24 @@
                 </a>
                 <a href="/admin/complaint" class="flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition text-sm justify-between">
                     <span class="flex items-center gap-3"><i class="fa-solid fa-circle-exclamation w-5"></i> Complaints</span>
-                    <span class="bg-rose-500/20 text-rose-400 text-[10px] font-bold px-2 py-0.5 rounded-full">5 New</span>
+                    <span class="bg-rose-500/20 text-rose-400 text-[10px] font-bold px-2 py-0.5 rounded-full"><%= metrics.complaints.filter(c => c.status === 'Pending').length %> New</span>
                 </a>
                 <a href="/admin/notice" class="flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition text-sm">
                     <i class="fa-solid fa-bullhorn w-5"></i> Announcements
-                </a>
-                <a href="/admin/report" class="flex items-center gap-3 px-4 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition text-sm">
-                    <i class="fa-solid fa-file-export w-5"></i> Download Reports
                 </a>
             </nav>
         </div>
 
         <div class="p-4 border-t border-slate-800">
-            <a href="/admin/profile" class="flex items-center gap-3 p-2 hover:bg-slate-800 rounded-xl transition mb-3">
+            <div class="flex items-center gap-3 p-2 rounded-xl mb-3">
                 <div class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center font-bold text-white shadow-sm">
-                    M1
+                    AD
                 </div>
                 <div>
                     <h4 class="font-medium text-sm">Admin Portal</h4>
                     <span class="text-xs text-slate-400">Chief Warden</span>
                 </div>
-            </a>
+            </div>
             <a href="/auth/logout" class="flex items-center justify-center gap-2 w-full py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white rounded-xl transition font-medium text-sm">
                 <i class="fa-solid fa-right-from-bracket"></i> Logout
             </a>
@@ -78,7 +72,6 @@
     </aside>
 
     <main class="flex-1 flex flex-col h-full overflow-y-auto">
-        
         <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-5">
             <div class="flex items-center gap-4">
                 <button id="mobile-menu-btn" class="md:hidden text-slate-600 text-xl"><i class="fa-solid fa-bars"></i></button>
@@ -87,22 +80,20 @@
                     <p class="text-sm text-slate-500">Live summary of system usage, inventory levels, and financial records.</p>
                 </div>
             </div>
-            
             <div class="flex items-center gap-3">
                 <div class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2">
-                    <i class="fa-regular fa-calendar"></i> Today: July 8, 2026
+                    <i class="fa-regular fa-calendar"></i> Today: <%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %>
                 </div>
             </div>
         </header>
 
         <div class="p-6 space-y-6 max-w-7xl w-full mx-auto">
-            
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-sm text-slate-500 font-medium">Total Mess Members</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1">1,240</h3>
-                        <span class="text-xs text-slate-400">1,150 Hostellers | 90 Day Scholars</span>
+                        <span class="text-sm text-slate-500 font-medium">Total Registered Members</span>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= metrics.totalStudents %></h3>
+                        <span class="text-xs text-slate-400"><%= metrics.activeStudents %> Active Login Status</span>
                     </div>
                     <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-users"></i>
@@ -111,9 +102,9 @@
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-sm text-slate-500 font-medium">Today's Lunch Turnout</span>
-                        <h3 class="text-2xl font-bold text-emerald-600 mt-1">942 <span class="text-sm font-normal text-slate-400">/ 1240</span></h3>
-                        <span class="text-xs text-amber-600 font-medium"><i class="fa-solid fa-ban"></i> 298 Skipped/On Leave</span>
+                        <span class="text-sm text-slate-500 font-medium">Today's Active Turnout (<%= currentMeal %>)</span>
+                        <h3 class="text-2xl font-bold text-emerald-600 mt-1"><%= metrics.actualTurnout %> <span class="text-sm font-normal text-slate-400">/ <%= metrics.activeStudents %></span></h3>
+                        <span class="text-xs text-amber-600 font-medium"><i class="fa-solid fa-ban"></i> <%= metrics.leavesCount %> Approved Rebates</span>
                     </div>
                     <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-utensils"></i>
@@ -123,8 +114,8 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Total Fees Collected</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1">₹4.82 Lakhs</h3>
-                        <span class="text-xs text-rose-500 font-medium"><i class="fa-solid fa-triangle-exclamation"></i> ₹42K Outstanding</span>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= formatCurrency(metrics.collectedFees) %></h3>
+                        <span class="text-xs text-rose-500 font-medium"><i class="fa-solid fa-triangle-exclamation"></i> <%= formatCurrency(metrics.outstandingFees) %> Outstanding</span>
                     </div>
                     <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-indian-rupee-sign"></i>
@@ -133,9 +124,9 @@
 
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
-                        <span class="text-sm text-slate-500 font-medium">Active Complaints</span>
-                        <h3 class="text-2xl font-bold text-rose-600 mt-1">8 Pending</h3>
-                        <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-check-double"></i> 14 Resolved this week</span>
+                        <span class="text-sm text-slate-500 font-medium">Active Grievances</span>
+                        <h3 class="text-2xl font-bold text-rose-600 mt-1"><%= metrics.complaints.filter(c => c.status !== 'Resolved').length %> Active</h3>
+                        <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-check-double"></i> <%= metrics.complaints.filter(c => c.status === 'Resolved').length %> Handled and Resolved</span>
                     </div>
                     <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-fire-burner"></i>
@@ -144,13 +135,10 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="font-bold text-lg text-slate-800">Weekly Consumed Food Volume Tracker</h3>
-                            <p class="text-xs text-slate-400">Helps reduce food wastage by looking at baseline trends</p>
-                        </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">Weekly Consumed Food Volume Tracker</h3>
+                        <p class="text-xs text-slate-400 mb-4">Helps reduce food wastage by looking at baseline trends</p>
                     </div>
                     <div class="h-64 relative">
                         <canvas id="adminWastageChart"></canvas>
@@ -165,50 +153,38 @@
                         </div>
                         <p class="text-xs text-slate-400 mb-4">Items reaching low buffer limit zones</p>
 
-                        <div class="space-y-3.5">
-                            <div>
-                                <div class="flex justify-between text-xs font-semibold mb-1">
-                                    <span class="text-slate-700">Commercial LPG Cylinders</span>
-                                    <span class="text-rose-600 font-bold">2 Left (Critical)</span>
-                                </div>
-                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                    <div class="bg-rose-500 h-full w-[15%]"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-xs font-semibold mb-1">
-                                    <span class="text-slate-700">Rice Bags (Basmati)</span>
-                                    <span class="text-amber-600 font-bold">12 Bags (Low Stock)</span>
-                                </div>
-                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                    <div class="bg-amber-500 h-full w-[35%]"></div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex justify-between text-xs font-semibold mb-1">
-                                    <span class="text-slate-700">Cooking Oil (Refined)</span>
-                                    <span class="text-emerald-600 font-bold">85 Liters (Healthy)</span>
-                                </div>
-                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                    <div class="bg-emerald-500 h-full w-[75%]"></div>
-                                </div>
-                            </div>
+                        <div class="space-y-4">
+                            <% if (metrics.lowStockItems && metrics.lowStockItems.length > 0) { %>
+                                <% metrics.lowStockItems.forEach(item => { %>
+                                    <% 
+                                        let percentage = Math.min(((item.quantity / (item.minimum_quantity || 1)) * 50), 100);
+                                        let colorClass = item.is_low_stock ? 'bg-rose-500' : 'bg-amber-500';
+                                        let textClass = item.is_low_stock ? 'text-rose-600' : 'text-amber-600';
+                                    %>
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span class="text-slate-700"><%= item.item_name %></span>
+                                            <span class="<%= textClass %> font-bold"><%= item.quantity %> <%= item.unit %> (<%= item.is_low_stock ? 'Critical' : 'Low Stock' %>)</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                            <div class="<%= colorClass %> h-full" style="width: <%= percentage %>%"></div>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            <% } else { %>
+                                <p class="text-xs text-emerald-600 font-medium py-4 text-center"><i class="fa-solid fa-circle-check"></i> All inventory stock balances within normal operational levels.</p>
+                            <% } %>
                         </div>
                     </div>
-
                     <div class="mt-4 pt-3 border-t border-slate-100">
                         <button onclick="window.location.href='/admin/inventory'" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-xl text-xs transition text-center block">
-                            Create Purchase Requisition Order
+                            Create Stock Ledger Transaction
                         </button>
                     </div>
                 </div>
-
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
                     <div class="flex items-center justify-between mb-4">
                         <div>
@@ -223,98 +199,98 @@
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                                     <th class="p-3">Student</th>
-                                    <th class="p-3">Category</th>
+                                    <th class="p-3">Subject</th>
                                     <th class="p-3">Issue Preview</th>
                                     <th class="p-3">Status</th>
                                     <th class="p-3 text-right">Action</th>
                                 </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
-                                <tr>
-                                    <td class="p-3 flex items-center gap-2">
-                                        <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold">AK</div>
-                                        <span>Amit Kumar (Rm 204)</span>
-                                    </td>
-                                    <td class="p-3 text-slate-500">Food Quality</td>
-                                    <td class="p-3 text-slate-600 truncate max-w-[180px]">Roti was undercooked during yesterday's dinner routine...</td>
-                                    <td class="p-3"><span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md text-[10px] font-bold">Pending</span></td>
-                                    <td class="p-3 text-right"><button class="text-indigo-600 hover:underline font-semibold">Investigate</button></td>
-                                </tr>
-                                <tr>
-                                    <td class="p-3 flex items-center gap-2">
-                                        <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold">SN</div>
-                                        <span>Sneha N. (Rm 412)</span>
-                                    </td>
-                                    <td class="p-3 text-slate-500">Hygiene</td>
-                                    <td class="p-3 text-slate-600 truncate max-w-[180px]">Water cooler on the left side is leaking clean water...</td>
-                                    <td class="p-3"><span class="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md text-[10px] font-bold">In Progress</span></td>
-                                    <td class="p-3 text-right"><button class="text-indigo-600 hover:underline font-semibold">Update</button></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <h3 class="font-bold text-lg text-slate-800 mb-3"><i class="fa-solid fa-bolt text-amber-500 mr-2"></i>Quick Actions Hub</h3>
-                        <p class="text-xs text-slate-400 mb-4">Push configurations live instantly across student panels.</p>
-                        
-                        <div class="space-y-2">
-                            <button class="w-full text-left p-3 border border-slate-200 hover:border-indigo-500 rounded-xl flex items-center gap-3 transition group">
-                                <div class="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition">
-                                    <i class="fa-solid fa-bullhorn text-sm"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-800">Broadcast Announcement</h4>
-                                    <p class="text-[10px] text-slate-400">Post global alert to Notice boards</p>
-                                </div>
-                            </button>
-                            <button class="w-full text-left p-3 border border-slate-200 hover:border-emerald-500 rounded-xl flex items-center gap-3 transition group">
-                                <div class="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
-                                    <i class="fa-solid fa-calendar-plus text-sm"></i>
-                                </div>
-                                <div>
-                                    <h4 class="text-xs font-bold text-slate-800">Modify Menu Calendar</h4>
-                                    <p class="text-[10px] text-slate-400">Change item blueprints for upcoming days</p>
-                                </div>
-                            </button>
+                            </table>
+                            <div class="divide-y divide-slate-100 font-medium text-slate-700">
+                                <% if (metrics.complaints && metrics.complaints.length > 0) { %>
+                                    <% metrics.complaints.forEach(complaint => { %>
+                                        <div class="flex items-center justify-between p-3 hover:bg-slate-50/80 transition">
+                                            <div class="flex items-center gap-2 w-1/4">
+                                                <div class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold">
+                                                    <%= complaint.name.split(' ').map(n => n[0]).join('') %>
+                                                </div>
+                                                <span class="truncate"><%= complaint.name %> (<%= complaint.room_no %>)</span>
+                                            </div>
+                                            <span class="text-slate-500 truncate w-1/5"><%= complaint.subject %></span>
+                                            <span class="text-slate-400 truncate w-1/3"><%= complaint.description %></span>
+                                            <div class="w-16">
+                                                <% if(complaint.status === 'Pending') { %>
+                                                    <span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md text-[10px] font-bold">Pending</span>
+                                                <% } else if(complaint.status === 'In Progress') { %>
+                                                    <span class="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md text-[10px] font-bold">In Progress</span>
+                                                <% } else { %>
+                                                    <span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md text-[10px] font-bold">Resolved</span>
+                                                <% } %>
+                                            </div>
+                                            <a href="/admin/complaint" class="text-indigo-600 hover:underline font-semibold text-right">Review</a>
+                                        </div>
+                                    <% }) %>
+                                <% } else { %>
+                                    <div class="p-6 text-center text-slate-400 text-xs">No grievances logged by student entities yet.</div>
+                                <% } %>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 mt-4 flex items-center justify-between">
-                        <span class="text-[11px] text-slate-500 font-medium">Automatic Rebate Engine:</span>
-                        <span class="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2 py-0.5 rounded-full">Running Norm</span>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-3"><i class="fa-solid fa-bolt text-amber-500 mr-2"></i>Quick Actions Hub</h3>
+                            <p class="text-xs text-slate-400 mb-4">Push configurations live instantly across student panels.</p>
+                            
+                            <div class="space-y-2">
+                                <button onclick="window.location.href='/admin/notice'" class="w-full text-left p-3 border border-slate-200 hover:border-indigo-500 rounded-xl flex items-center gap-3 transition group">
+                                    <div class="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition">
+                                        <i class="fa-solid fa-bullhorn text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Broadcast Announcement</h4>
+                                        <p class="text-[10px] text-slate-400">Post global alert to Notice boards</p>
+                                    </div>
+                                </button>
+                                <button onclick="window.location.href='/admin/menu'" class="w-full text-left p-3 border border-slate-200 hover:border-emerald-500 rounded-xl flex items-center gap-3 transition group">
+                                    <div class="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
+                                        <i class="fa-solid fa-calendar-plus text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Modify Menu Calendar</h4>
+                                        <p class="text-[10px] text-slate-400">Change item rates for current week</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 mt-4 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-500 font-medium">Automatic Rebate Engine:</span>
+                            <span class="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2 py-0.5 rounded-full">Active</span>
+                        </div>
                     </div>
                 </div>
-
-            </div>
-
         </div>
     </main>
 
     <script>
+        const weeklyTrendRaw = <%- JSON.stringify(metrics.weeklyTrend || []) %>;
+        
+        const labels = weeklyTrendRaw.map(t => t.day_label) || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const dataValues = weeklyTrendRaw.map(t => t.actual_checkins) || [0, 0, 0, 0, 0, 0, 0];
+
         const ctxAdmin = document.getElementById('adminWastageChart').getContext('2d');
         new Chart(ctxAdmin, {
             type: 'line',
             data: {
-                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                labels: labels.length ? labels : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
                 datasets: [
                     {
-                        label: 'Expected Count',
-                        data: [1100, 1150, 1200, 1120, 1050, 750, 680],
-                        borderColor: '#4f46e5', // indigo-600
-                        backgroundColor: 'transparent',
-                        borderWidth: 2,
-                        tension: 0.2
-                    },
-                    {
-                        label: 'Actual Scanned Check-ins',
-                        data: [1020, 1080, 1142, 1010, 920, 510, 480],
-                        borderColor: '#10b981', // emerald-500
-                        backgroundColor: 'transparent',
-                        borderWidth: 2,
-                        tension: 0.2
+                        label: 'Actual Checked-In Footfall',
+                        data: dataValues.length ? dataValues : [0, 0, 0, 0, 0, 0, 0],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true
                     }
                 ]
             },

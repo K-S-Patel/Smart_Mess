@@ -70,7 +70,7 @@ export const getCurrentBill = async (studentId) => {
     const [rows] = await db.query(
         `
         SELECT
-            amount,
+            total_amount,
             rebate,
             final_amount,
             due_date,

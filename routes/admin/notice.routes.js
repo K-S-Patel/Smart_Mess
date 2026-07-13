@@ -1,8 +1,10 @@
 import express from "express";
 
 const router = express.Router()
-import {loadNotice} from "../../controllers/admin/notice.controller.js"
+import {loadNoticeList, loadCreateNotice, handleCreateNotice} from "../../controllers/admin/notice.controller.js"
 
-router.get("/", loadNotice);
+router.get("/", loadNoticeList);
+router.get('/create', loadCreateNotice);    
+router.post('/create', handleCreateNotice);
 
 export default router;

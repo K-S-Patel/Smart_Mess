@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notice Board Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i data-lucide="utensils" class="text-emerald-400 w-6 h-6"></i>
+                <span class="font-bold text-lg tracking-wide">MessAdmin Portal</span>
+            </div>
+            <div class="flex items-center gap-4 text-sm font-medium text-slate-300">
+                <span class="text-emerald-400 border-b-2 border-emerald-400 py-5 px-1">Announcements</span>
+                <span class="hover:text-white transition py-5 px-1 cursor-pointer">Dashboard</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-6 md:p-10 w-full">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Notice Board</h1>
+                <p class="text-slate-500 mt-1">Broadcast daily system changes, menu revisions, or holiday events to student portals.</p>
+            </div>
+            <a href="/admin/notice/create" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all active:scale-98">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                Create Announcement
+            </a>
+        </div>
+
+        <div class="space-y-4">
+            <% if (typeof notices !== 'undefined' && notices.length > 0) { %>
+                <% notices.forEach(notice => { %>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-start justify-between gap-4 hover:shadow-md transition-all">
+                        <div class="space-y-2 max-w-3xl">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <% if (notice.category === 'Urgent') { %>
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Urgent</span>
+                                <% } else if (notice.category === 'Menu') { %>
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">Menu Update</span>
+                                <% } else if (notice.category === 'Holiday') { %>
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Holiday</span>
+                                <% } else if (notice.category === 'Event') { %>
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">Event</span>
+                                <% } else { %>
+                                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">General</span>
+                                <% } %>
+                                
+                                <span class="text-xs text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                    Publish Date: <%= new Date(notice.publish_date).toLocaleDateString('en-GB') %>
+                                </span>
+                            </div>
+                            
+                            <h3 class="text-lg font-bold text-slate-900 tracking-tight"><%= notice.title %></h3>
+                            <p class="text-slate-600 text-sm leading-relaxed whitespace-pre-line"><%= notice.description %></p>
+                        </div>
+                        
+                        <div class="text-xs text-slate-400 shrink-0 self-end md:self-start bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                            ID: #N-<%= notice.notice_id %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-slate-400">
+                    <div class="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="clipboard-list" class="w-6 h-6 text-slate-400"></i>
+                    </div>
+                    <p class="font-medium text-slate-600">No notices broadcasted yet.</p>
+                    <p class="text-xs mt-1">Click on 'Create Announcement' above to publish your first alert record update.</p>
+                </div>
+            <% } %>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

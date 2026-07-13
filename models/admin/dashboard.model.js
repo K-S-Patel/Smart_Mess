@@ -48,7 +48,7 @@ export const getDashboardMetrics = async () => {
 
     // 5. Recent Complaints Stream
     const [recentComplaints] = await db.execute(`
-        SELECT c.complaint_id, c.subject, c.description, c.status, s.name, s.room_no
+        SELECT c.id, c.title, c.description, c.status, s.name, s.room_no
         FROM complaints c
         JOIN students s ON c.student_id = s.student_id
         ORDER BY c.created_at DESC 

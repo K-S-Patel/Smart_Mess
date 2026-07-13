@@ -119,25 +119,15 @@ CREATE TABLE IF NOT EXISTS bills (
 
 
 
-CREATE TABLE IF NOT EXISTS complaints (
-
-    complaint_id INT AUTO_INCREMENT PRIMARY KEY,
-
-    student_id INT NOT NULL,
-
-    subject VARCHAR(200) NOT NULL,
-
-    description TEXT,
-
-    status ENUM('Pending','In Progress','Resolved')
-    DEFAULT 'Pending',
-
+CREATE TABLE complaints (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL, -- Assumes you have a students/users table
+    title VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL,
+    status ENUM('Pending', 'Under Review', 'Resolved') DEFAULT 'Pending',
+    admin_remarks TEXT DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    FOREIGN KEY (student_id)
-        REFERENCES students(student_id)
-        ON DELETE CASCADE
-
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS qr_tokens (

@@ -1,322 +1,933 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Student Dashboard | Mess Management</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <style>
+
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
         body { font-family: 'Inter', sans-serif; }
+
     </style>
+
 </head>
+
 <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
 
-    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex z-10">
+
+
+    <div id="chart-data"
+
+         data-labels="<%= JSON.stringify(chartLabels || []) %>"
+
+         data-taken="<%= JSON.stringify(mealsTaken || []) %>"
+
+         data-skipped="<%= JSON.stringify(mealsSkipped || []) %>"
+
+         style="display: none;"></div>
+
+
+
+    <!-- Mobile Sidebar Overlay Backdrop -->
+
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-20 hidden md:hidden"></div>
+
+
+
+    <!-- Sidebar (Responsive Drawer) -->
+
+    <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-slate-900 text-white flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:relative transition-transform duration-300 ease-in-out z-30 md:flex">
+
         <div>
-            <div class="p-5 flex items-center gap-3 border-b border-slate-800">
-                <div class="bg-emerald-500 p-2 rounded-lg text-white">
-                    <i class="fa-solid fa-utensils text-xl"></i>
+
+            <div class="p-5 flex items-center justify-between border-b border-slate-800">
+
+                <div class="flex items-center gap-3">
+
+                    <div class="bg-emerald-500 p-2 rounded-lg text-white">
+
+                        <i class="fa-solid fa-utensils text-xl"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h1 class="font-bold text-lg leading-none">CampusMess</h1>
+
+                        <span class="text-xs text-slate-400">Student Portal</span>
+
+                    </div>
+
                 </div>
-                <div>
-                    <h1 class="font-bold text-lg leading-none">CampusMess</h1>
-                    <span class="text-xs text-slate-400">Student Portal</span>
-                </div>
+
+                <!-- Close Button inside Mobile Sidebar -->
+
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white text-xl">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                </button>
+
             </div>
-            
+
+           
+
             <nav class="p-4 space-y-1">
+
                 <a href="/student/dashboard" class="flex items-center gap-3 px-4 py-3 bg-emerald-600 text-white rounded-xl transition font-medium">
+
                     <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+
                 </a>
+
                 <a href="/student/attendance" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
+
                     <i class="fa-solid fa-calendar-check w-5"></i> Attendance / QR
+
                 </a>
+
                 <a href="/student/meal" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
+
                     <i class="fa-solid fa-bowl-food w-5"></i> Leave / Skip Meal
+
                 </a>
+
                 <a href="/student/bill" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
+
                     <i class="fa-solid fa-receipt w-5"></i> Dues & Bills
+
                 </a>
+
                 <a href="/student/complaint" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
+
                     <i class="fa-solid fa-circle-exclamation w-5"></i> Complaints
+
                 </a>
+
                 <a href="/student/notice" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
+
                     <i class="fa-solid fa-bullhorn w-5"></i> Notice Board
+
                 </a>
+
             </nav>
+
         </div>
+
+
 
         <div class="p-4 border-t border-slate-800">
+
             <a href="/student/profile" class="flex items-center gap-3 p-2 hover:bg-slate-800 rounded-xl transition mb-3">
+
                 <img src="<%= student?.profile_photo || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80' %>" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-emerald-500 object-cover">
+
                 <div class="overflow-hidden">
+
                     <h4 class="font-medium text-sm truncate"><%= student?.name %></h4>
+
                     <span class="text-xs text-slate-400">Roll: <%= student?.enrollment_no %></span>
+
                 </div>
+
             </a>
+
             <a href="/auth/logout" class="flex items-center justify-center gap-2 w-full py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white rounded-xl transition font-medium text-sm">
+
                 <i class="fa-solid fa-right-from-bracket"></i> Logout
+
             </a>
+
         </div>
+
     </aside>
 
+
+
     <main class="flex-1 flex flex-col h-full overflow-y-auto">
-        
-        <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-5">
+
+       
+
+        <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+
             <div class="flex items-center gap-4">
-                <button class="md:hidden text-slate-600 text-xl"><i class="fa-solid fa-bars"></i></button>
+
+                <!-- Burger Menu connected to toggleSidebar Function -->
+
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-600 text-xl focus:outline-none">
+
+                    <i class="fa-solid fa-bars"></i>
+
+                </button>
+
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800">Welcome back, <%= student?.name ? student.name.split(' ')[0] : 'Student' %>! 👋</h2>
-                    <p class="text-sm text-slate-500">Here's your mess overview for today.</p>
+
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Welcome back, <%= student?.name ? student.name.split(' ')[0] : 'Student' %>! 👋</h2>
+
+                    <p class="text-xs sm:text-sm text-slate-500">Here's your mess overview for today.</p>
+
                 </div>
+
             </div>
-            
+
+           
+
             <div class="flex items-center gap-4">
+
                 <div class="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full <%= student?.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400' %>"></span> 
-                    Mess Status: <%= student?.status || 'Unknown' %>
+
+                    <span class="w-2 h-2 rounded-full <%= student?.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400' %>"></span>
+
+                    <span class="hidden sm:inline">Mess Status: </span><%= student?.status || 'Unknown' %>
+
                 </div>
+
             </div>
+
         </header>
 
+
+
         <div class="p-6 space-y-6 max-w-7xl w-full mx-auto">
-            
+
+           
+
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+
                     <div>
+
                         <span class="text-sm text-slate-500 font-medium">Monthly Attendance</span>
+
                         <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= attendance?.attendance_percentage ?? 0 %>%</h3>
+
                         <% if ((attendance?.attendance_percentage ?? 0) >= 75) { %>
+
                             <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up"></i> Good standing</span>
+
                         <% } else { %>
+
                             <span class="text-xs text-rose-600 font-medium"><i class="fa-solid fa-arrow-down"></i> Low Attendance</span>
+
                         <% } %>
+
                     </div>
+
                     <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-xl">
+
                         <i class="fa-solid fa-user-check"></i>
+
                     </div>
+
                 </div>
 
+
+
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+
                     <div>
+
                         <span class="text-sm text-slate-500 font-medium">Pending Dues</span>
+
                         <h3 class="text-2xl font-bold mt-1 <%= bill?.payment_status === 'Paid' ? 'text-emerald-600' : 'text-rose-600' %>">
+
                             ₹<%= bill?.payment_status === 'Paid' ? '0' : (bill?.final_amount ?? 0).toLocaleString('en-IN') %>
+
                         </h3>
-                        <span class="text-xs text-slate-400 font-medium">
+
+                        <span class="text-xs text-slate-400 font-medium truncate block max-w-[150px]">
+
                             <%= bill?.payment_status === 'Paid' ? 'All dues settled' : `Due date: ${bill?.due_date ? new Date(bill.due_date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) : 'N/A'}` %>
+
                         </span>
+
                     </div>
+
                     <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl">
+
                         <i class="fa-solid fa-wallet"></i>
+
                     </div>
+
                 </div>
 
+
+
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+
                     <div>
+
                         <span class="text-sm text-slate-500 font-medium">Meals Skipped (Month)</span>
+
                         <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= mealLeave?.skipped_meals ?? 0 %> Meals</h3>
-                        <span class="text-xs text-amber-600 font-medium">Rebate earned: ₹<%= mealLeave?.total_rebate ?? 0 %></span>
+
+                        <span class="text-xs text-amber-600 font-medium">Rebate: ₹<%= mealLeave?.total_rebate ?? 0 %></span>
+
                     </div>
+
                     <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl">
+
                         <i class="fa-solid fa-ban"></i>
+
                     </div>
+
                 </div>
 
+
+
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+
                     <div>
+
                         <span class="text-sm text-slate-500 font-medium">Today's Meal Cost</span>
+
                         <h3 class="text-2xl font-bold text-slate-800 mt-1">₹<%= todayMealCost?.total_cost ?? 0 %></h3>
+
                         <span class="text-xs text-indigo-600 font-medium">Daily menu value</span>
+
                     </div>
+
                     <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+
                         <i class="fa-solid fa-tags"></i>
+
                     </div>
+
                 </div>
+
             </div>
 
+
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 flex flex-col justify-between">
+
                     <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-utensils text-emerald-500 mr-2"></i>Today's Menu Structure</h3>
-                            <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-3 py-1 rounded-full">
+
+                        <div class="flex items-center justify-between mb-4 gap-2">
+
+                            <h3 class="font-bold text-base sm:text-lg text-slate-800"><i class="fa-solid fa-utensils text-emerald-500 mr-2"></i>Today's Menu Structure</h3>
+
+                            <span class="text-xs text-indigo-600 font-semibold bg-indigo-50 px-3 py-1 rounded-full whitespace-nowrap">
+
                                 <%= new Date().toLocaleDateString("en-US", { weekday: "long" }) %> Routine
+
                             </span>
+
                         </div>
+
+
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
                             <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
+
                                 <span class="text-xs font-bold text-amber-600 tracking-wider uppercase">Breakfast</span>
+
                                 <p class="font-semibold text-slate-800 mt-1 text-sm"><%= breakfast?.items ?? 'Not scheduled' %></p>
+
                                 <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= breakfast?.start_time || '00:00' %> - <%= breakfast?.end_time || '00:00' %></span>
+
                             </div>
+
                             <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl ring-2 ring-emerald-500/10">
+
                                 <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase">Lunch</span>
+
                                 <p class="font-semibold text-slate-800 mt-1 text-sm"><%= lunch?.items ?? 'Not scheduled' %></p>
+
                                 <span class="text-[11px] text-slate-500 block mt-2"><i class="fa-regular fa-clock"></i> <%= lunch?.start_time || '00:00' %> - <%= lunch?.end_time || '00:00' %></span>
+
                             </div>
+
                             <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
+
                                 <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Dinner</span>
+
                                 <p class="font-semibold text-slate-800 mt-1 text-sm"><%= dinner?.items ?? 'Not scheduled' %></p>
+
                                 <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= dinner?.start_time || '00:00' %> - <%= dinner?.end_time || '00:00' %></span>
+
                             </div>
+
                         </div>
+
                     </div>
+
+
 
                     <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+
                         <p class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> Want to skip tomorrow's breakfast? Turn it off before 10 PM today.</p>
-                        <a href="/student/meal" class="text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium py-1.5 px-3 rounded-lg transition">Manage Meal Status</a>
+
+                        <a href="/student/meal" class="text-xs bg-slate-800 hover:bg-slate-700 text-white font-medium py-1.5 px-3 rounded-lg transition whitespace-nowrap">Manage Meal Status</a>
+
                     </div>
+
                 </div>
+
+
 
                 <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-md flex flex-col justify-between items-center text-center">
+
                     <div class="w-full">
+
                         <h3 class="font-semibold text-base text-slate-200">Digital Mess ID / Check-in</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Scan at the counter to mark attendance</p>
+
+                        <p class="text-xs text-slate-400 mt-0.5">Generate a temporal QR token for scanning</p>
+
                     </div>
 
-                    <div class="my-4 bg-white p-3 rounded-xl inline-block shadow-inner relative group">
-                        <div class="w-32 h-32 bg-slate-100 flex items-center justify-center text-slate-400 border-2 border-dashed border-slate-300 rounded-lg">
-                            <% if (typeof qrToken !== 'undefined' && qrToken) { %>
-                                <i class="fa-solid fa-qrcode text-6xl text-slate-800"></i>
-                            <% } else { %>
-                                <i class="fa-solid fa-ban text-4xl text-rose-500"></i>
-                            <% } %>
-                        </div>
+
+
+                    <div class="my-6 w-full px-4">
+
+                        <button onclick="openQRModal()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition shadow-lg flex items-center justify-center gap-2">
+
+                            <i class="fa-solid fa-qrcode"></i> Generate QR Code
+
+                        </button>
+
                     </div>
+
+
 
                     <div class="w-full">
+
                         <div class="bg-slate-800/80 px-4 py-2 rounded-xl text-xs font-mono border border-slate-700 flex justify-between items-center">
-                            <% if (typeof qrToken !== 'undefined' && qrToken) { %>
-                                <span class="text-emerald-400">TOKEN: <%= qrToken.token %></span>
-                                <span class="text-slate-400 text-[10px]">Valid for <%= qrToken.meal %></span>
-                            <% } else { %>
-                                <span class="text-rose-400">No Active Token</span>
-                                <span class="text-slate-400 text-[10px]">Leaves active</span>
-                            <% } %>
+
+                             <span class="text-slate-400">Tokens valid for 2 mins</span>
+
+                             <span class="text-emerald-400"><i class="fa-solid fa-shield-halved"></i> Secure</span>
+
                         </div>
+
                     </div>
+
                 </div>
+
             </div>
+
+
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-                    <div class="flex items-center justify-between mb-4">
+
+                    <div class="flex items-center justify-between mb-4 gap-2">
+
                         <div>
-                            <h3 class="font-bold text-lg text-slate-800">Monthly Meal History</h3>
+
+                            <h3 class="font-bold text-base sm:text-lg text-slate-800">Monthly Meal History</h3>
+
                             <p class="text-xs text-slate-400">Overview of consumed vs skipped tracks</p>
+
                         </div>
+
                         <select class="text-xs border border-slate-200 bg-slate-50 rounded-lg p-1.5 font-medium text-slate-600 outline-none">
+
                             <option>This Month (<%= new Date().toLocaleDateString('en-US', {month: 'long'}) %>)</option>
+
                         </select>
+
                     </div>
+
                     <div class="h-64 relative">
+
                         <canvas id="mealAnalyticsChart"></canvas>
+
                     </div>
+
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+
                     <div>
+
                         <div class="flex items-center justify-between mb-4">
-                            <h3 class="font-bold text-lg text-slate-800"><i class="fa-solid fa-bullhorn text-amber-500 mr-2"></i>Notice Board</h3>
+
+                            <h3 class="font-bold text-base sm:text-lg text-slate-800"><i class="fa-solid fa-bullhorn text-amber-500 mr-2"></i>Notice Board</h3>
+
                             <a href="/student/notice" class="text-xs text-emerald-600 hover:underline font-medium">View All</a>
+
                         </div>
+
+
 
                         <div class="space-y-3">
+
                             <% if (typeof notices !== 'undefined' && notices && notices.length > 0) { %>
+
                                 <% notices.forEach(notice => { %>
-                                    <% 
-                                       let badgeClass = "text-slate-600 bg-slate-200";
-                                       if(notice.category.toLowerCase() === 'urgent') badgeClass = "text-rose-700 bg-rose-100";
-                                       if(notice.category.toLowerCase() === 'menu change') badgeClass = "text-amber-700 bg-amber-100";
+
+                                    <%
+
+                                        let badgeClass = "text-slate-600 bg-slate-200";
+
+                                        if(notice.category.toLowerCase() === 'urgent') badgeClass = "text-rose-700 bg-rose-100";
+
+                                        if(notice.category.toLowerCase() === 'menu change') badgeClass = "text-amber-700 bg-amber-100";
+
                                     %>
+
                                     <div class="p-3 bg-slate-50/50 hover:bg-slate-100 border border-slate-100 rounded-xl transition">
+
                                         <div class="flex justify-between items-start">
+
                                             <span class="text-xs font-semibold px-2 py-0.5 rounded-md <%= badgeClass %>">
+
                                                 <%= notice.category %>
+
                                             </span>
+
                                             <span class="text-[10px] text-slate-400">
+
                                                 <%= new Date(notice.publish_date).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) %>
+
                                             </span>
+
                                         </div>
+
                                         <h4 class="font-semibold text-xs text-slate-800 mt-1.5"><%= notice.title %></h4>
+
                                         <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2"><%= notice.description %></p>
+
                                     </div>
+
                                 <% }) %>
+
                             <% } else { %>
+
                                 <p class="text-xs text-slate-400 py-4 text-center">No recent circular announcements.</p>
+
                             <% } %>
+
                         </div>
+
                     </div>
+
+
 
                     <div class="mt-4 pt-4 border-t border-slate-100">
+
                         <span class="text-xs font-semibold text-slate-700 block mb-2">Rate Yesterday's Dinner:</span>
-                        <div class="flex gap-2 text-xl text-amber-400 cursor-pointer">
-                            <i class="fa-regular fa-star hover:fa-solid transition"></i>
-                            <i class="fa-regular fa-star hover:fa-solid transition"></i>
-                            <i class="fa-regular fa-star hover:fa-solid transition"></i>
-                            <i class="fa-regular fa-star hover:fa-solid transition"></i>
-                            <i class="fa-regular fa-star hover:fa-solid transition"></i>
+
+                        <!-- Dynamic Star Rating System -->
+
+                        <div id="starRating" class="flex gap-2 text-xl text-amber-400 cursor-pointer">
+
+                            <i class="fa-regular fa-star transition" data-rating="1"></i>
+
+                            <i class="fa-regular fa-star transition" data-rating="2"></i>
+
+                            <i class="fa-regular fa-star transition" data-rating="3"></i>
+
+                            <i class="fa-regular fa-star transition" data-rating="4"></i>
+
+                            <i class="fa-regular fa-star transition" data-rating="5"></i>
+
                         </div>
+
                     </div>
+
                 </div>
+
             </div>
 
+
+
         </div>
+
     </main>
 
-    <script>
-        const ctx = document.getElementById('mealAnalyticsChart').getContext('2d');
-    
-    // 2. Read the data using pure JavaScript (No raw EJS tags inside JS)
-        const dataContainer = document.getElementById('chart-data');
-    
-        let labels = [];
-        let dataTaken = [];
-        let dataSkipped = [];
 
-        try {
-            labels = JSON.parse(dataContainer.getAttribute('data-labels'));
-            dataTaken = JSON.parse(dataContainer.getAttribute('data-taken'));
-            dataSkipped = JSON.parse(dataContainer.getAttribute('data-skipped'));
-        } catch (e) {
-            console.error("Error parsing chart data elements:", e);
+
+    <!-- QR Modal -->
+
+    <div id="qrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col items-center">
+
+            <div class="w-full flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
+
+                <h3 class="text-slate-800 font-bold text-lg">Your Mess QR Token</h3>
+
+                <button onclick="closeQRModal()" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+
+            </div>
+
+           
+
+            <div id="qrcode-canvas" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block shadow-inner my-2"></div>
+
+           
+
+            <p id="tokenDisplay" class="font-mono text-xs text-indigo-600 bg-indigo-50 px-3 py-1 rounded-md mt-3 font-semibold"></p>
+
+           
+
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-4">
+
+                <div id="timerProgress" class="bg-emerald-500 h-full w-full transition-all linear duration-1000"></div>
+
+            </div>
+
+           
+
+            <p id="timerText" class="text-sm font-medium text-slate-600 mt-2">Expires in: <span class="text-rose-500 font-bold" id="countdown">02:00</span></p>
+
+        </div>
+
+    </div>
+
+
+
+    <script>
+
+    // Responsive Sidebar Logic
+
+    function toggleSidebar() {
+
+        const sidebar = document.getElementById('sidebar');
+
+        const backdrop = document.getElementById('sidebarBackdrop');
+
+       
+
+        if (sidebar.classList.contains('-translate-x-full')) {
+
+            sidebar.classList.remove('-translate-x-full');
+
+            backdrop.classList.remove('hidden');
+
+        } else {
+
+            sidebar.classList.add('-translate-x-full');
+
+            backdrop.classList.add('hidden');
+
         }
 
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-            labels: labels.length ? labels : ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-            datasets: [
-                {
-                    label: 'Meals Consumed',
-                    data: dataTaken.length ? dataTaken : [0, 0, 0, 0],
-                    backgroundColor: '#10b981',
-                    borderRadius: 6
-                },
-                {
-                    label: 'Meals Skipped',
-                    data: dataSkipped.length ? dataSkipped : [0, 0, 0, 0],
-                    backgroundColor: '#f59e0b',
-                    borderRadius: 6
+    }
+
+
+
+    // Dynamic Dinner Rating Logic
+
+    const stars = document.querySelectorAll('#starRating i');
+
+    stars.forEach(star => {
+
+        star.addEventListener('click', (e) => {
+
+            const clickedValue = parseInt(e.target.getAttribute('data-rating'));
+
+            stars.forEach(s => {
+
+                const starValue = parseInt(s.getAttribute('data-rating'));
+
+                if(starValue <= clickedValue) {
+
+                    s.classList.remove('fa-regular');
+
+                    s.classList.add('fa-solid');
+
+                } else {
+
+                    s.classList.remove('fa-solid');
+
+                    s.classList.add('fa-regular');
+
                 }
-            ]
-        },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter' } } }
-                },
-                scales: {
-                    y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter' }, stepSize: 5 } },
-                    x: { grid: { display: false }, ticks: { font: { family: 'Inter' } } }
-                }
-            }
+
+            });
+
+            console.log(`User rated yesterday's dinner: ${clickedValue} Stars`);
+
         });
-    </script>
+
+    });
+
+
+
+    // Modal & Timer Logic Variables
+
+    let countdownInterval;
+
+    let progressInterval;
+
+    const modal = document.getElementById('qrModal');
+
+    const qrCanvas = document.getElementById('qrcode-canvas');
+
+
+
+    async function openQRModal() {
+
+        // 1. Reset content with a clean loading spinner/message
+
+        qrCanvas.innerHTML = "<p class='text-slate-500 text-xs py-12 text-center animate-pulse'>Generating QR...</p>";
+
+        document.getElementById('tokenDisplay').innerText = "Generating token...";
+
+        document.getElementById('countdown').innerText = "02:00";
+
+        document.getElementById('timerProgress').style.width = "100%";
+
+
+
+        // 2. Show modal structures immediately
+
+        modal.classList.remove('hidden');
+
+       
+
+        // Browser ko style update handle karne ka waqt dein (Reflow)
+
+        void modal.offsetWidth;
+
+
+
+        modal.classList.remove('opacity-0');
+
+        modal.firstElementChild.classList.remove('scale-95');
+
+
+
+        try {
+
+            // Fetch token from Backend
+
+            const response = await fetch('/student/dashboard/generate-qr', { method: 'POST' });
+
+            const result = await response.json();
+
+
+
+            if (!response.ok || !result.success) {
+
+                alert(result.error || "Failed to generate token.");
+
+                closeQRModal();
+
+                return;
+
+            }
+
+
+
+            // Show Token text
+
+            document.getElementById('tokenDisplay').innerText = `TOKEN: ${result.token}`;
+
+
+
+            // 3. SAFE QR Code Generation
+
+            // Modal ka transition complete hone ke baad hi QR Code draw karein
+
+            setTimeout(() => {
+
+                if (typeof QRCode !== 'undefined') {
+
+                    qrCanvas.innerHTML = ""; // Loader/Spinner clean karein
+
+                   
+
+                    try {
+
+                        new QRCode(qrCanvas, {
+
+                            text: result.token,
+
+                            width: 160,
+
+                            height: 160,
+
+                            colorDark : "#0f172a",
+
+                            colorLight : "#ffffff",
+
+                            correctLevel : QRCode.CorrectLevel.H
+
+                        });
+
+                    } catch (qrError) {
+
+                        console.error("QRCode Generation failed:", qrError);
+
+                        qrCanvas.innerHTML = `<p class="text-rose-500 text-xs py-10">Generation Error.</p>`;
+
+                    }
+
+                } else {
+
+                    qrCanvas.innerHTML = `
+
+                        <div class="text-center py-6">
+
+                            <p class="text-rose-500 text-xs font-bold">QR Library Not Loaded!</p>
+
+                            <p class="text-[10px] text-slate-400 mt-1">Please check your internet connection or CDN URL.</p>
+
+                        </div>`;
+
+                    console.error("QRCode library is still undefined.");
+
+                }
+
+            }, 350); // Modal transition time 300ms hai, isliye 350ms ka delay diya hai
+
+
+
+            startTimer(120);
+
+
+
+        } catch (err) {
+
+            console.error("AJAX Error:", err);
+
+            alert("Server connection failed.");
+
+            closeQRModal();
+
+        }
+
+    }
+
+
+
+    // फ्रंटएंड पर इस वेरिएबल में एक्टिव टोकन सेव रखेंगे
+
+let currentActiveToken = "";
+
+
+
+// openQRModal के अंदर जहाँ result.token मिलता है, वहाँ इसे स्टोर कर लें:
+
+// currentActiveToken = result.token;
+
+
+
+function startTimer(durationSeconds) {
+
+    clearInterval(countdownInterval);
+
+    clearInterval(progressInterval);
+
+   
+
+    let timeRemaining = durationSeconds;
+
+    const totalDuration = durationSeconds;
+
+    const countdownEl = document.getElementById('countdown');
+
+    const progressEl = document.getElementById('timerProgress');
+
+
+
+    countdownInterval = setInterval(async () => {
+
+        timeRemaining--;
+
+        let minutes = Math.floor(timeRemaining / 60);
+
+        let seconds = timeRemaining % 60;
+
+
+
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+
+
+        countdownEl.innerText = `${minutes}:${seconds}`;
+
+        progressEl.style.width = `${(timeRemaining / totalDuration) * 100}%`;
+
+
+
+        if (timeRemaining <= 0) {
+
+            clearInterval(countdownInterval);
+
+            qrCanvas.innerHTML = `<div class="w-[160px] h-[160px] flex flex-col items-center justify-center text-rose-500 font-bold text-sm"><i class="fa-solid fa-circle-exclamation text-3xl mb-1"></i>Token Expired</div>`;
+
+            document.getElementById('tokenDisplay').innerText = "EXPIRED";
+
+
+
+            // TRIGGER BACKEND EXPIRY: यहाँ से बैकएंड को रिक्वेस्ट जाएगी
+
+            try {
+
+                await fetch('/student/dashboard/expire-qr', {
+
+                    method: 'POST',
+
+                    headers: { 'Content-Type': 'application/json' },
+
+                    body: JSON.stringify({ token: currentActiveToken })
+
+                });
+
+            } catch (err) {
+
+                console.error("Failed to notify backend about token expiry:", err);
+
+            }
+
+        }
+
+    }, 1000);
+
+}
+
+
+
+    function closeQRModal() {
+
+        clearInterval(countdownInterval);
+
+        clearInterval(progressInterval);
+
+        modal.classList.add('opacity-0');
+
+        modal.firstElementChild.classList.add('scale-95');
+
+        setTimeout(() => {
+
+            modal.classList.add('hidden');
+
+        }, 300);
+
+    }
+
+</script>
+
 </body>
+
 </html>

@@ -284,3 +284,13 @@ export const getMealAnalytics = async (studentId) => {
     return rows;
 };
 
+
+export const saveNewQRToken = async (studentId, token, meal, expiryTime) => {
+    try {
+        const query = `INSERT INTO qr_tokens (student_id, token, meal, expiry, status) VALUES (?, ?, ?, ?, 'active')`;
+        const [result] = await db.execute(query, [studentId, token, meal, expiryTime]);
+        return result; 
+    } catch (error) {
+        throw error;
+    }
+};

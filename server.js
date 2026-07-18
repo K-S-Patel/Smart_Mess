@@ -78,6 +78,6 @@ app.use("/student/complaint", isStudent, complaintRoutes);
 await migrateDatabase();
 
 // Start Server
-app.listen(PORT, () => {
+app.listen(PORT,() => {
     console.log(`Server is running on http://localhost:${PORT}`);
 });     

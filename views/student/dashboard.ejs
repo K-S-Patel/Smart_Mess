@@ -16,9 +16,9 @@
 <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
 
     <div id="chart-data"
-         data-labels="<%= JSON.stringify(chartLabels || []) %>"
-         data-taken="<%= JSON.stringify(mealsTaken || []) %>"
-         data-skipped="<%= JSON.stringify(mealsSkipped || []) %>"
+         data-labels="<%= JSON.stringify(typeof chartLabels !== 'undefined' ? chartLabels : []) %>"
+         data-taken="<%= JSON.stringify(typeof mealsTaken !== 'undefined' ? mealsTaken : []) %>"
+         data-skipped="<%= JSON.stringify(typeof mealsSkipped !== 'undefined' ? mealsSkipped : []) %>"
          style="display: none;"></div>
 
     <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-20 hidden md:hidden"></div>
@@ -41,10 +41,10 @@
             </div>
            
             <nav class="p-4 space-y-1">
-                <a href="/student/dashboard" class="flex items-center gap-3 px-4 py-3 bg-emerald-600 text-white rounded-xl transition font-medium">
+                <a href="/student/dashboard" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
                     <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
                 </a>
-                <a href="/student/attendance" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
+                <a href="/student/attendance" class="flex items-center gap-3 px-4 py-3 bg-emerald-600 text-white rounded-xl transition font-medium">
                     <i class="fa-solid fa-calendar-check w-5"></i> Attendance / QR
                 </a>
                 <a href="/student/meal" class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
@@ -64,10 +64,10 @@
 
         <div class="p-4 border-t border-slate-800">
             <a href="/student/profile" class="flex items-center gap-3 p-2 hover:bg-slate-800 rounded-xl transition mb-3">
-                <img src="<%= student?.profile_photo || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80' %>" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-emerald-500 object-cover">
+                <img src="<%= (typeof student !== 'undefined' && student?.profile_photo) ? student.profile_photo : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80' %>" alt="Avatar" class="w-10 h-10 rounded-full border-2 border-emerald-500 object-cover">
                 <div class="overflow-hidden">
-                    <h4 class="font-medium text-sm truncate"><%= student?.name %></h4>
-                    <span class="text-xs text-slate-400">Roll: <%= student?.enrollment_no %></span>
+                    <h4 class="font-medium text-sm truncate"><%= (typeof student !== 'undefined' && student?.name) ? student.name : 'Student Name' %></h4>
+                    <span class="text-xs text-slate-400">Roll: <%= (typeof student !== 'undefined' && student?.enrollment_no) ? student.enrollment_no : 'N/A' %></span>
                 </div>
             </a>
             <a href="/auth/logout" class="flex items-center justify-center gap-2 w-full py-2 bg-rose-600/10 hover:bg-rose-600 text-rose-500 hover:text-white rounded-xl transition font-medium text-sm">
@@ -84,15 +84,15 @@
                     <i class="fa-solid fa-bars"></i>
                 </button>
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Welcome back, <%= student?.name ? student.name.split(' ')[0] : 'Student' %>! 👋</h2>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Welcome back, <%= (typeof student !== 'undefined' && student?.name) ? student.name.split(' ')[0] : 'Student' %>! 👋</h2>
                     <p class="text-xs sm:text-sm text-slate-500">Here's your mess overview for today.</p>
                 </div>
             </div>
            
             <div class="flex items-center gap-4">
                 <div class="flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full <%= student?.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400' %>"></span>
-                    <span class="hidden sm:inline">Mess Status: </span><%= student?.status || 'Unknown' %>
+                    <span class="w-2 h-2 rounded-full <%= (typeof student !== 'undefined' && student?.status === 'Active') ? 'bg-emerald-500' : 'bg-slate-400' %>"></span>
+                    <span class="hidden sm:inline">Mess Status: </span><%= (typeof student !== 'undefined' && student?.status) ? student.status : 'Active' %>
                 </div>
             </div>
         </header>
@@ -103,8 +103,8 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Monthly Attendance</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= attendance?.attendance_percentage ?? 0 %>%</h3>
-                        <% if ((attendance?.attendance_percentage ?? 0) >= 75) { %>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= (typeof attendance !== 'undefined' && attendance?.attendance_percentage) ?? 0 %>%</h3>
+                        <% if ((typeof attendance !== 'undefined' && (attendance?.attendance_percentage ?? 0) >= 75)) { %>
                             <span class="text-xs text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up"></i> Good standing</span>
                         <% } else { %>
                             <span class="text-xs text-rose-600 font-medium"><i class="fa-solid fa-arrow-down"></i> Low Attendance</span>
@@ -118,11 +118,11 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Pending Dues</span>
-                        <h3 class="text-2xl font-bold mt-1 <%= bill?.payment_status === 'Paid' ? 'text-emerald-600' : 'text-rose-600' %>">
-                            ₹<%= bill?.payment_status === 'Paid' ? '0' : (bill?.final_amount ?? 0).toLocaleString('en-IN') %>
+                        <h3 class="text-2xl font-bold mt-1 <%= (typeof bill !== 'undefined' && bill?.payment_status === 'Paid') ? 'text-emerald-600' : 'text-rose-600' %>">
+                            ₹<%= (typeof bill !== 'undefined' && bill?.payment_status === 'Paid') ? '0' : ((typeof bill !== 'undefined' && bill?.final_amount) ?? 0).toLocaleString('en-IN') %>
                         </h3>
                         <span class="text-xs text-slate-400 font-medium truncate block max-w-[150px]">
-                            <%= bill?.payment_status === 'Paid' ? 'All dues settled' : `Due date: ${bill?.due_date ? new Date(bill.due_date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) : 'N/A'}` %>
+                            <%= (typeof bill !== 'undefined' && bill?.payment_status === 'Paid') ? 'All dues settled' : `Due date: ${typeof bill !== 'undefined' && bill?.due_date ? new Date(bill.due_date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) : 'N/A'}` %>
                         </span>
                     </div>
                     <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl">
@@ -133,8 +133,8 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Meals Skipped (Month)</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= mealLeave?.skipped_meals ?? 0 %> Meals</h3>
-                        <span class="text-xs text-amber-600 font-medium">Rebate: ₹<%= mealLeave?.total_rebate ?? 0 %></span>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1"><%= (typeof mealLeave !== 'undefined' && mealLeave?.skipped_meals) ?? 0 %> Meals</h3>
+                        <span class="text-xs text-amber-600 font-medium">Rebate: ₹<%= (typeof mealLeave !== 'undefined' && mealLeave?.total_rebate) ?? 0 %></span>
                     </div>
                     <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl">
                         <i class="fa-solid fa-ban"></i>
@@ -144,7 +144,7 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                     <div>
                         <span class="text-sm text-slate-500 font-medium">Today's Meal Cost</span>
-                        <h3 class="text-2xl font-bold text-slate-800 mt-1">₹<%= todayMealCost?.total_cost ?? 0 %></h3>
+                        <h3 class="text-2xl font-bold text-slate-800 mt-1">₹<%= (typeof todayMealCost !== 'undefined' && todayMealCost?.total_cost) ?? 0 %></h3>
                         <span class="text-xs text-indigo-600 font-medium">Daily menu value</span>
                     </div>
                     <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
@@ -166,18 +166,18 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
                                 <span class="text-xs font-bold text-amber-600 tracking-wider uppercase">Breakfast</span>
-                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= breakfast?.items ?? 'Not scheduled' %></p>
-                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= breakfast?.start_time || '00:00' %> - <%= breakfast?.end_time || '00:00' %></span>
+                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= (typeof breakfast !== 'undefined' && breakfast?.items) ?? 'Not scheduled' %></p>
+                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= (typeof breakfast !== 'undefined' && breakfast?.start_time) || '00:00' %> - <%= (typeof breakfast !== 'undefined' && breakfast?.end_time) || '00:00' %></span>
                             </div>
                             <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl ring-2 ring-emerald-500/10">
                                 <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase">Lunch</span>
-                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= lunch?.items ?? 'Not scheduled' %></p>
-                                <span class="text-[11px] text-slate-500 block mt-2"><i class="fa-regular fa-clock"></i> <%= lunch?.start_time || '00:00' %> - <%= lunch?.end_time || '00:00' %></span>
+                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= (typeof lunch !== 'undefined' && lunch?.items) ?? 'Not scheduled' %></p>
+                                <span class="text-[11px] text-slate-500 block mt-2"><i class="fa-regular fa-clock"></i> <%= (typeof lunch !== 'undefined' && lunch?.start_time) || '00:00' %> - <%= (typeof lunch !== 'undefined' && lunch?.end_time) || '00:00' %></span>
                             </div>
                             <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl">
                                 <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Dinner</span>
-                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= dinner?.items ?? 'Not scheduled' %></p>
-                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= dinner?.start_time || '00:00' %> - <%= dinner?.end_time || '00:00' %></span>
+                                <p class="font-semibold text-slate-800 mt-1 text-sm"><%= (typeof dinner !== 'undefined' && dinner?.items) ?? 'Not scheduled' %></p>
+                                <span class="text-[11px] text-slate-400 block mt-2"><i class="fa-regular fa-clock"></i> <%= (typeof dinner !== 'undefined' && dinner?.start_time) || '00:00' %> - <%= (typeof dinner !== 'undefined' && dinner?.end_time) || '00:00' %></span>
                             </div>
                         </div>
                     </div>
@@ -210,19 +210,40 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
-                    <div class="flex items-center justify-between mb-4 gap-2">
+                <!-- Data List Table Integration -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 overflow-x-auto">
+                    <div class="flex items-center justify-between mb-4">
                         <div>
-                            <h3 class="font-bold text-base sm:text-lg text-slate-800">Monthly Meal History</h3>
-                            <p class="text-xs text-slate-400">Overview of consumed vs skipped tracks</p>
+                            <h3 class="font-bold text-base sm:text-lg text-slate-800">Attendance History (Current Month)</h3>
+                            <p class="text-xs text-slate-400">P = Present, A = Absent, - = Unmarked</p>
                         </div>
-                        <select class="text-xs border border-slate-200 bg-slate-50 rounded-lg p-1.5 font-medium text-slate-600 outline-none">
-                            <option>This Month (<%= new Date().toLocaleDateString('en-US', {month: 'long'}) %>)</option>
-                        </select>
                     </div>
-                    <div class="h-64 relative">
-                        <canvas id="mealAnalyticsChart"></canvas>
-                    </div>
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-100">
+                                <th class="py-2.5 px-4 font-semibold">Date</th>
+                                <th class="py-2.5 px-4 font-semibold text-center">Breakfast</th>
+                                <th class="py-2.5 px-4 font-semibold text-center">Lunch</th>
+                                <th class="py-2.5 px-4 font-semibold text-center">Dinner</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700 font-medium">
+                            <% if (typeof historyList !== 'undefined' && historyList.length > 0) { %>
+                                <% historyList.forEach(row => { %>
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="py-3 px-4"><%= new Date(row.date).toLocaleDateString('en-IN', {day: '2-digit', month: 'short', year: 'numeric'}) %></td>
+                                        <td class="py-3 px-4 text-center"><span class="<%= row.breakfast === 'P' ? 'text-emerald-600 font-bold' : row.breakfast === 'A' ? 'text-rose-500 font-bold' : 'text-slate-300' %>"><%= row.breakfast %></span></td>
+                                        <td class="py-3 px-4 text-center"><span class="<%= row.lunch === 'P' ? 'text-emerald-600 font-bold' : row.lunch === 'A' ? 'text-rose-500 font-bold' : 'text-slate-300' %>"><%= row.lunch %></span></td>
+                                        <td class="py-3 px-4 text-center"><span class="<%= row.dinner === 'P' ? 'text-emerald-600 font-bold' : row.dinner === 'A' ? 'text-rose-500 font-bold' : 'text-slate-300' %>"><%= row.dinner %></span></td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="4" class="py-8 text-center text-slate-400 text-xs">No records indexed for this period.</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
                 </div>
 
                 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
@@ -328,6 +349,7 @@
 
     let countdownInterval;
     let progressInterval;
+    let statusCheckInterval; // NEW: Real-time backend checker handle
     const modal = document.getElementById('qrModal');
     const qrCanvas = document.getElementById('qrcode-canvas');
     let currentActiveToken = ""; 
@@ -336,12 +358,12 @@
         qrCanvas.innerHTML = "<p class='text-slate-500 text-xs py-12 text-center animate-pulse'>Generating QR...</p>";
         document.getElementById('tokenDisplay').innerText = "Generating token...";
         document.getElementById('countdown').innerText = "02:00";
+        document.getElementById('timerText').innerHTML = `Expires in: <span class="text-rose-500 font-bold" id="countdown">02:00</span>`;
         document.getElementById('timerProgress').style.width = "100%";
+        document.getElementById('timerProgress').className = "bg-emerald-500 h-full w-full transition-all linear duration-1000";
 
         modal.classList.remove('hidden');
-       
         void modal.offsetWidth;
-
         modal.classList.remove('opacity-0');
         modal.firstElementChild.classList.remove('scale-95');
 
@@ -361,7 +383,6 @@
             setTimeout(() => {
                 if (typeof QRCode !== 'undefined') {
                     qrCanvas.innerHTML = "";
-                   
                     try {
                         new QRCode(qrCanvas, {
                             text: result.token,
@@ -396,11 +417,35 @@
     function startTimer(durationSeconds) {
         clearInterval(countdownInterval);
         clearInterval(progressInterval);
+        clearInterval(statusCheckInterval); // Reset existing polling
        
         let timeRemaining = durationSeconds;
         const totalDuration = durationSeconds;
         const countdownEl = document.getElementById('countdown');
         const progressEl = document.getElementById('timerProgress');
+
+        // --- NEW: Active Live Polling Status Engine ---
+        statusCheckInterval = setInterval(async () => {
+            if (!currentActiveToken) return;
+            try {
+                const response = await fetch(`/student/dashboard/token-status?token=${currentActiveToken}`);
+                const data = await response.json();
+
+                if (data.success && data.status === 'Used') {
+                    clearInterval(countdownInterval);
+                    clearInterval(progressInterval);
+                    clearInterval(statusCheckInterval);
+
+                    qrCanvas.innerHTML = `<div class="w-[160px] h-[160px] flex flex-col items-center justify-center text-emerald-500 font-bold text-sm"><i class="fa-solid fa-circle-check text-4xl mb-2 animate-bounce"></i>Attendance<br>Marked!</div>`;
+                    document.getElementById('tokenDisplay').innerText = "SUCCESSFULLY USED";
+                    document.getElementById('timerText').innerHTML = "<span class='text-emerald-500 font-bold'><i class='fa-solid fa-circle-check'></i> Verified by Admin</span>";
+                    progressEl.className = "bg-emerald-500 h-full w-full transition-all";
+                    progressEl.style.width = "100%";
+                }
+            } catch (err) {
+                console.error("Live checking sync exception:", err);
+            }
+        }, 3000); // Poll Every 3 Seconds
 
         countdownInterval = setInterval(async () => {
             timeRemaining--;
@@ -410,11 +455,12 @@
             minutes = minutes < 10 ? "0" + minutes : minutes;
             seconds = seconds < 10 ? "0" + seconds : seconds;
 
-            countdownEl.innerText = `${minutes}:${seconds}`;
-            progressEl.style.width = `${(timeRemaining / totalDuration) * 100}%`;
+            if(countdownEl) countdownEl.innerText = `${minutes}:${seconds}`;
+            if(progressEl) progressEl.style.width = `${(timeRemaining / totalDuration) * 100}%`;
 
             if (timeRemaining <= 0) {
                 clearInterval(countdownInterval);
+                clearInterval(statusCheckInterval);
                 qrCanvas.innerHTML = `<div class="w-[160px] h-[160px] flex flex-col items-center justify-center text-rose-500 font-bold text-sm"><i class="fa-solid fa-circle-exclamation text-3xl mb-1"></i>Token Expired</div>`;
                 document.getElementById('tokenDisplay').innerText = "EXPIRED";
 
@@ -434,6 +480,7 @@
     function closeQRModal() {
         clearInterval(countdownInterval);
         clearInterval(progressInterval);
+        clearInterval(statusCheckInterval); // Stop execution loop safely
         modal.classList.add('opacity-0');
         modal.firstElementChild.classList.add('scale-95');
         setTimeout(() => {

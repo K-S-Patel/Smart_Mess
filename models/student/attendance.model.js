@@ -19,3 +19,10 @@ export const getCurrMonthAttendance = async (studentId) => {
 
     return rows;
 };
+
+
+export const getTokenStatusFromDb = async (token) => {
+    const query = "SELECT status FROM qr_tokens WHERE token = ?";
+    const [rows] = await db.query(query, [token]);
+    return rows[0] || null;
+};

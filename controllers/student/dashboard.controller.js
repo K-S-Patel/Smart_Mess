@@ -9,7 +9,8 @@ import {
     getTodayMealCost,
     getLatestNotices,
     getMealAnalytics,
-    saveNewQRToken
+    saveNewQRToken,
+    updateTokenToExpired
 } from "../../models/student/dashboard.model.js";
 
 export const loadDashboard = async (req, res) => {
@@ -73,9 +74,6 @@ export const loadDashboard = async (req, res) => {
     }
 };
 
-// =========================================================
-// FIXED: Generate Token and insert into db (No more Pending status)
-// =========================================================
 export const generateQRToken = async (req, res) => {
     try {
         if (!req.session || !req.session.user || !req.session.user.id) {
@@ -84,7 +82,6 @@ export const generateQRToken = async (req, res) => {
 
         const studentId = req.session.user.id;
         
-        // Determine the current meal type based on time
         const currentHour = new Date().getHours();
         let currentMeal = 'Breakfast'; 
         
@@ -97,10 +94,8 @@ export const generateQRToken = async (req, res) => {
         const uniqueToken = "MS-" + crypto.randomBytes(8).toString("hex").toUpperCase();
         console.log(`Generated Token for Student ID (${studentId}): ${uniqueToken}`);
 
-        // Explicit 2 minutes expiry datetime from now
         const expiryTime = new Date(Date.now() + 2 * 60 * 1000);
 
-        // HANGING FIX: Database operations block hone se bachane ke liye try/catch wrapper
         try {
             await saveNewQRToken(studentId, uniqueToken, currentMeal, expiryTime);
         } catch (dbError) {
@@ -123,7 +118,6 @@ export const generateQRToken = async (req, res) => {
     }
 };
 
-
 export const expireQRToken = async (req, res) => {
     try {
         const { token } = req.body;
@@ -131,7 +125,7 @@ export const expireQRToken = async (req, res) => {
             return res.status(400).json({ success: false, error: "Token is required" });
         }
 
-        
+        await updateTokenToExpired(token);
 
         console.log(`Token ${token} has been marked as EXPIRED.`);
         return res.status(200).json({ success: true, message: "Token expired successfully." });

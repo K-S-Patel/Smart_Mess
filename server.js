@@ -19,6 +19,7 @@ import adminNoticeRoutes from "./routes/admin/notice.routes.js"
 import menuRoutes from "./routes/admin/menu.routes.js"
 import inventoryRoutes from "./routes/admin/inventory.routes.js"
 import liveAttendaceRoutes from "./routes/admin/attendance.routes.js"
+import loadBill from "./routes/admin/bill.routes.js"
 
 //student routes
 import attendanceroutes from "./routes/student/attendance.routes.js"
@@ -64,6 +65,7 @@ app.use("/admin/notice", isAdmin, adminNoticeRoutes);
 app.use("/admin/menu", isAdmin, menuRoutes);
 app.use("/admin/inventory", isAdmin, inventoryRoutes);
 app.use("/admin/attendance", isAdmin, liveAttendaceRoutes);
+app.use("/admin/bills", isAdmin, loadBill);
 
 
 

@@ -37,14 +37,8 @@ export const getDashboardMetrics = async () => {
         FROM bills
     `);
 
-    // 4. Critical & Low Stock Watchlist
-    const [lowStockInventory] = await db.execute(`
-        SELECT item_name, quantity, unit, minimum_quantity, is_low_stock 
-        FROM inventory 
-        WHERE is_low_stock = 1 OR quantity <= (minimum_quantity * 1.5)
-        ORDER BY is_low_stock DESC, quantity ASC 
-        LIMIT 3
-    `);
+    
+    
 
     // 5. Recent Complaints Stream
     const [recentComplaints] = await db.execute(`
@@ -73,7 +67,6 @@ export const getDashboardMetrics = async () => {
         leavesCount: activeLeaves[0].leaves_count || 0,
         collectedFees: billingMetrics[0].total_collected || 0,
         outstandingFees: billingMetrics[0].total_outstanding || 0,
-        lowStockItems: lowStockInventory,
         complaints: recentComplaints,
         weeklyTrend: weeklyTrendData
     };

@@ -1,1 +1,62 @@
-<h1>Inventory Item - work in progrss</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Mess Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Mess Inventory Items</h1>
+            <div class="space-x-2">
+                <a href="/admin/inventory/add" class="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700">+ Add New Item</a>
+                <a href="/admin/inventory/purchase" class="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">+ Purchase Stock (IN)</a>
+                <a href="/admin/inventory/history" class="bg-gray-600 text-white px-4 py-2 rounded shadow hover:bg-gray-700">Audit Logs</a>
+            </div>
+        </div>
+
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-200 text-gray-700">
+                    <th class="p-3 border">Item Name</th>
+                    <th class="p-3 border">Category</th>
+                    <th class="p-3 border">Current Stock</th>
+                    <th class="p-3 border">Alert Threshold</th>
+                    <th class="p-3 border">Status</th>
+                    <th class="p-3 border text-center">Quick Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% items.forEach(item => { %>
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-3 font-semibold"><%= item.name %></td>
+                        <td class="p-3"><%= item.category_name %></td>
+                        <td class="p-3 text-lg font-bold"><%= item.current_stock %> <%= item.unit %></td>
+                        <td class="p-3 text-gray-500"><%= item.min_stock_alert %> <%= item.unit %></td>
+                        <td class="p-3">
+                            <% if (item.is_low_stock) { %>
+                                <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded font-bold">LOW STOCK</span>
+                            <% } else { %>
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded font-bold">IN STOCK</span>
+                            <% } %>
+                        </td>
+                        <td class="p-3 text-center">
+                            <!-- Quick Stock Out Form -->
+                            <form action="/admin/inventory/stock-out" method="POST" class="inline-flex gap-2">
+                                <input type="hidden" name="item_id" value="<%= item.id %>">
+                                <input type="number" step="0.01" name="quantity" placeholder="Qty" required class="w-20 border rounded p-1 text-sm">
+                                <select name="reason" class="border rounded p-1 text-sm">
+                                    <option value="DAILY_COOKING">Cooking</option>
+                                    <option value="WASTAGE">Wastage</option>
+                                    <option value="EXPIRED">Expired</option>
+                                </select>
+                                <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">Use (OUT)</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

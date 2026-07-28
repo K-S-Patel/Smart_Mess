@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Counter Payment Entry</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+    body { background-color: #f4f6f9; color: #333; padding: 30px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 600px; }
+    
+    .card { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    
+    .search-box { display: flex; gap: 10px; }
+    .search-box input { flex: 1; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 15px; }
+    .search-box button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .search-box button:hover { background: #0056b3; }
+
+    .bill-details { background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; margin-top: 15px; }
+    .detail-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+    .detail-row strong { color: #2c3e50; }
+
+    .form-group { margin-top: 15px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+    .form-group select, .form-group input { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 6px; }
+
+    .submit-btn { width: 100%; background: #28a745; color: white; border: none; padding: 12px; border-radius: 6px; margin-top: 20px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .submit-btn:hover { background: #218838; }
+
+    .alert { padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; }
+    .alert-danger { background: #f8d7da; color: #721c24; }
+    
+    .nav-link { color: #007bff; text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h2>Manual Payment Entry</h2>
+        <a href="/admin/bills/history" class="nav-link">← Back to History</a>
+      </div>
+
+      <!-- Search Form -->
+      <form method="GET" action="/admin/bills/payment">
+        <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 6px;">
+          Search Student Roll / Enrollment No:
+        </label>
+        <div class="search-box">
+          <!-- FIXED: Changed name from roll_number to enrollment_no -->
+          <input type="text" name="enrollment_no" placeholder="Enter Enrollment No" value="<%= enrollment_no %>" required>
+          <button type="submit">Fetch Bill</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Alert Messages -->
+    <% if (message) { %>
+      <div class="alert alert-danger"><%= message %></div>
+    <% } %>
+
+    <!-- Bill Found Section -->
+    <% if (bill) { %>
+      <div class="card">
+        <h3 style="margin-bottom: 15px; color: #1a252f;">Bill Details</h3>
+        
+        <div class="bill-details">
+          <div class="detail-row"><span>Student Name:</span> <strong><%= bill.student_name %></strong></div>
+          <div class="detail-row"><span>Enrollment No:</span> <strong><%= bill.enrollment_no %></strong></div>
+          <div class="detail-row"><span>Bill Month/Year:</span> <strong><%= bill.bill_month %>/<%= bill.bill_year %></strong></div>
+          <div class="detail-row"><span>Base Amount:</span> <span>₹<%= bill.total_amount %></span></div>
+          <div class="detail-row"><span>Rebate:</span> <span>- ₹<%= bill.rebate || 0 %></span></div>
+          <div class="detail-row"><span>Fine Amount:</span> <span>+ ₹<%= bill.fine_amount || 0 %></span></div>
+          <hr style="margin: 8px 0;">
+          <div class="detail-row" style="font-size: 16px;">
+            <strong>Total Payable:</strong> 
+            <strong style="color: #28a745;">₹<%= bill.final_amount %></strong>
+          </div>
+        </div>
+
+        <!-- Payment Submission Form -->
+        <form action="/admin/bills/manual-payment" method="POST">
+          <input type="hidden" name="bill_id" value="<%= bill.bill_id %>">
+          <!-- FIXED: Changed name from roll_number to enrollment_no -->
+          <input type="hidden" name="enrollment_no" value="<%= bill.enrollment_no %>">
+
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <select name="payment_mode" required>
+              <option value="Cash">Cash</option>
+              <option value="Online">Offline UPI / Scanner</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Notes / Receipt / Transaction Ref (Optional)</label>
+            <input type="text" name="notes" placeholder="e.g. Cash received at counter / Txn ID">
+          </div>
+
+          <button type="submit" class="submit-btn">Mark as Paid</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+
+</body>
+</html>

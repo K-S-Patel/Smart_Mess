@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS attendance (
 
     meal ENUM('Breakfast','Lunch','Dinner') NOT NULL,
 
-    status ENUM('Present','Absent') DEFAULT 'Present',
+    status ENUM('Present','Absent') DEFAULT 'Absent',
 
     -- Meal price at the time attendance was marked
     meal_amount DECIMAL(10,2) NOT NULL,
@@ -116,6 +116,10 @@ CREATE TABLE IF NOT EXISTS bills (
         ON DELETE CASCADE
 
 );
+ALTER TABLE bills 
+ADD COLUMN fine_amount DECIMAL(10,2) DEFAULT 0 AFTER rebate,
+ADD COLUMN payment_mode ENUM('Online', 'Cash') NULL AFTER payment_status,
+ADD COLUMN payment_notes VARCHAR(255) NULL AFTER paid_on;
 
 
 

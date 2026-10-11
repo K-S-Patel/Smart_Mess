@@ -123,7 +123,7 @@ Potential enhancements may include:
 - Automated notifications for important mess updates.
 
 
-**Shakra Shamim**
+## Kamal Singh Patel ##
 
 - GitHub: [K-S-Patel](https://github.com/K-S-Patel)
 

@@ -1,16 +1,16 @@
-import db from '../../config/db.js'; // Adjust paths based on your db configurations
+import db from "../../config/db.js"; // Adjust paths based on your db configurations
 
 export const getDashboardMetrics = async () => {
-    // 1. Total Student Counters
-    const [studentsCount] = await db.execute(`
+  // 1. Total Student Counters
+  const [studentsCount] = await db.execute(`
         SELECT 
             COUNT(*) AS total,
             SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS active_students
         FROM students
     `);
 
-    // 2. Turnout Metrics for Current Date
-    const [turnoutMetrics] = await db.execute(`
+  // 2. Turnout Metrics for Current Date
+  const [turnoutMetrics] = await db.execute(`
         SELECT 
             COUNT(DISTINCT student_id) as actual_scanned
         FROM attendance 
@@ -23,25 +23,22 @@ export const getDashboardMetrics = async () => {
         ) AND status = 'Present'
     `);
 
-    const [activeLeaves] = await db.execute(`
+  const [activeLeaves] = await db.execute(`
         SELECT COUNT(*) as leaves_count 
         FROM meal_leave 
         WHERE meal_date = CURDATE() AND status = 'Approved'
     `);
 
-    // 3. Billing & Revenue Tracker Metrics
-    const [billingMetrics] = await db.execute(`
+  // 3. Billing & Revenue Tracker Metrics
+  const [billingMetrics] = await db.execute(`
         SELECT 
             COALESCE(SUM(CASE WHEN payment_status = 'Paid' THEN final_amount END), 0) AS total_collected,
             COALESCE(SUM(CASE WHEN payment_status = 'Pending' THEN final_amount END), 0) AS total_outstanding
         FROM bills
     `);
 
-    
-    
-
-    // 5. Recent Complaints Stream
-    const [recentComplaints] = await db.execute(`
+  // 5. Recent Complaints Stream
+  const [recentComplaints] = await db.execute(`
         SELECT c.id, c.title, c.description, c.status, s.name, s.room_no
         FROM complaints c
         JOIN students s ON c.student_id = s.student_id
@@ -49,8 +46,8 @@ export const getDashboardMetrics = async () => {
         LIMIT 5
     `);
 
-    // 6. Aggregate Weekly Turnout Trend Matrix
-    const [weeklyTrendData] = await db.execute(`
+  // 6. Aggregate Weekly Turnout Trend Matrix
+  const [weeklyTrendData] = await db.execute(`
         SELECT 
             DAYNAME(attendance_date) as day_label,
             SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) as actual_checkins
@@ -60,14 +57,14 @@ export const getDashboardMetrics = async () => {
         ORDER BY attendance_date ASC
     `);
 
-    return {
-        totalStudents: studentsCount[0].total || 0,
-        activeStudents: studentsCount[0].active_students || 0,
-        actualTurnout: turnoutMetrics[0].actual_scanned || 0,
-        leavesCount: activeLeaves[0].leaves_count || 0,
-        collectedFees: billingMetrics[0].total_collected || 0,
-        outstandingFees: billingMetrics[0].total_outstanding || 0,
-        complaints: recentComplaints,
-        weeklyTrend: weeklyTrendData
-    };
+  return {
+    totalStudents: studentsCount[0].total || 0,
+    activeStudents: studentsCount[0].active_students || 0,
+    actualTurnout: turnoutMetrics[0].actual_scanned || 0,
+    leavesCount: activeLeaves[0].leaves_count || 0,
+    collectedFees: billingMetrics[0].total_collected || 0,
+    outstandingFees: billingMetrics[0].total_outstanding || 0,
+    complaints: recentComplaints,
+    weeklyTrend: weeklyTrendData,
+  };
 };

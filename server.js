@@ -55,7 +55,6 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/", homeRoutes);
 app.use("/auth", authRoutes);
 //admin
-app.use("/admin/dashboard", adminDashboardRoutes);
 
 //admin
 app.use("/admin/dashboard", isAdmin, adminDashboardRoutes);

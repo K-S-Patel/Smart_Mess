@@ -1,5 +1,65 @@
 
-
+INSERT INTO students (
+    enrollment_no,
+    username,
+    name,
+    email,
+    phone,
+    course,
+    branch,
+    year,
+    room_no,
+    hostel,
+    profile_photo,
+    password,
+    status
+)
+VALUES
+(
+    '2026CS101',
+    'rahul123',
+    'Rahul Sharma',
+    'rahul@gmail.com',
+    '9876543210',
+    'B.Tech',
+    'Computer Science',
+    2,
+    'A-101',
+    'Boys Hostel',
+    'uploads/rahul.jpg',
+    'rahul123',
+    'active'
+),
+(
+    '2026CS102',
+    'amit456',
+    'Amit Verma',
+    'amit@gmail.com',
+    '9876543211',
+    'B.Tech',
+    'Computer Science',
+    3,
+    'B-202',
+    'Boys Hostel',
+    'uploads/amit.jpg',
+    'hashed_password_456',
+    'active'
+),
+(
+    '2026EC103',
+    'priya789',
+    'Priya Singh',
+    'priya@gmail.com',
+    '9876543212',
+    'B.Tech',
+    'Electronics',
+    1,
+    'C-303',
+    'Girls Hostel',
+    'uploads/priya.jpg',
+    'hashed_password_789',
+    'active'
+);
 
 
 INSERT INTO notices (title, description, category, publish_date) VALUES

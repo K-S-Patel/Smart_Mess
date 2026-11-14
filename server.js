@@ -37,6 +37,8 @@ const PORT = process.env.PORT || 3000;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+app.use("/student/bill/webhook", express.raw({ type: "application/json" }));
+
 // Body Parser
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -79,6 +81,11 @@ app.use("/student/complaint", isStudent, complaintRoutes);
 await migrateDatabase();
 
 // Start Server
-app.listen(PORT,() => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});     
+// app.listen(PORT, '0.0.0.0'() => {
+//     console.log(`Server is running on http://localhost:${PORT}`);
+// });     
+// const PORT = 3000;
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+});
